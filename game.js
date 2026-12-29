@@ -19,7 +19,7 @@ if(!document.createElement('canvas').getContext('webgl2')){$('play').textContent
 const renderer=new T.WebGLRenderer({canvas:$('c'),powerPreference:'high-performance'});renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
 const W=build(renderer),P=post(renderer,W.scene),cams=[0,1].map(()=>new T.PerspectiveCamera(70,1,.2,900));
 let lvl=0;const PR=[1.5,1.2,1,.85,.7,.6];
-function quality(reset){if(reset)lvl=cfg.q==='lo'?4:0;const pr=cfg.q==='hi'?Math.min(devicePixelRatio,2):Math.min(devicePixelRatio,PR[lvl]);renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);P.c.setPixelRatio(pr);P.c.setSize(innerWidth,innerHeight);W.grass.visible=lvl<4;const ms=cfg.q==='hi'?4:lvl<1?4:lvl<4?2:0;P.rt.forEach(t=>{if(t.samples!==ms){t.samples=ms;t.dispose()}});P.bloom.resolution.set(innerWidth*pr/2,innerHeight*pr/2);W.sun.shadow.autoUpdate=true;W.fans.count=Math.floor(W.fans.instanceMatrix.count*(lvl<3?1:.6));
+function quality(reset){if(reset)lvl=cfg.q==='lo'?4:0;const pr=cfg.q==='hi'?Math.min(devicePixelRatio,2):Math.min(devicePixelRatio,PR[lvl]);renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);P.c.setPixelRatio(pr);P.c.setSize(innerWidth,innerHeight);W.grass.visible=lvl<4;const ms=cfg.q==='hi'?4:lvl<1?4:lvl<4?2:0;P.rt.forEach(t=>{if(t.samples!==ms){t.samples=ms;t.dispose()}});const bk=cfg.q==='hi'?1:lvl<2?.6:.4;P.bloom.setSize(innerWidth*pr*bk,innerHeight*pr*bk);P.bloom.enabled=lvl<5;W.fans.count=Math.floor(W.fans.instanceMatrix.count*(lvl<3?1:.6));
  const n=G.mode==='split'?2:1;cams.forEach(c=>{c.aspect=innerWidth/(innerHeight/n);c.updateProjectionMatrix()});W.fx.u.h.value=innerHeight*pr/n}
 addEventListener('resize',()=>quality());
 
@@ -196,9 +196,12 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{mode=b.datas
 // ---- pętla
 let lt=performance.now(),ac=0,fa=0,fn=0;const DT=1/120;
 function advance(dt){if(G.mode!=='online'||Net.got||Net.host){timers(dt);for(let i=0;i<2;i++)inp[i]=input(i);ac+=dt;let n=0;if(ac>=DT)for(const q in Q)Q[q]=0;while(ac>=DT&&n++<14){step(DT);ac-=DT}if(ac>DT)ac=0}G.go=Math.max(0,(G.go||0)-dt);if(G.mode==='online')Net.tick()}
-function frame(now){requestAnimationFrame(frame);const raw=(now-lt)/1000;lt=now;const dt=clamp(raw,0,.1);advance(dt);visuals(dt,ac);const n=G.mode==='split'?2:1;for(let i=0;i<n;i++)camera(i,dt);G.cut=false;hud();const me=G.cars.find((_,i)=>loc(i)===0);snd.run(me,clamp(uEx.value?1-uEx.value*.6:0,0,1),G.mode!=='demo');
- P.views.v=cams.slice(0,n);P.fin.uniforms.s.value=n>1||!me||matchMedia('(prefers-reduced-motion:reduce)').matches?0:clamp((me.v.length()-34)/20,0,1)*.12;P.c.render(dt);
- if(cfg.q!=='hi'&&raw<.2){fa+=raw;if(++fn>=50){const a=fa/fn;fa=fn=0;if(a>.0185&&lvl<5){lvl++;quality()}}}}
+let sk=0;function frame(now){requestAnimationFrame(frame);
+ // menu bez fokusu nie zabiera karty graficznej innym kartom
+ if(G.mode==='demo'&&!document.hasFocus()&&now-lt<120)return;
+ const raw=(now-lt)/1000;lt=now;const dt=clamp(raw,0,.1);advance(dt);visuals(dt,ac);const n=G.mode==='split'?2:1;for(let i=0;i<n;i++)camera(i,dt);G.cut=false;hud();const me=G.cars.find((_,i)=>loc(i)===0);snd.run(me,clamp(uEx.value?1-uEx.value*.6:0,0,1),G.mode!=='demo');
+ P.views.v=cams.slice(0,n);P.fin.uniforms.s.value=n>1||!me||matchMedia('(prefers-reduced-motion:reduce)').matches?0:clamp((me.v.length()-34)/20,0,1)*.12;renderer.shadowMap.autoUpdate=lvl<3||(sk^=1)===1;P.c.render(dt);
+ if(cfg.q!=='hi'&&raw<.5&&document.hasFocus()){fa+=raw;if(++fn>=12&&fa>.8){const a=fa/fn;fa=fn=0;if(a>.0185&&lvl<5){lvl=Math.min(5,lvl+(a>.032?2:1));quality()}}}}
 P.views.pre=i=>{G.cars.forEach((c,k)=>{if(c.tag)c.tag.visible=loc(k)!==i})};
 await document.fonts?.load?.('900 40px Unbounded').catch(()=>{});
 binds();showcase();start('demo');quality(true);{const h=clean(location.hash.slice(1));if(h.length>1){mode='online';$('code').value=h}}ui();Net.init();
