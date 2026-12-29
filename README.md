@@ -23,7 +23,7 @@ Otwarcie pliku dwuklikiem nie zadziała (przeglądarka blokuje moduły). W folde
 
 | Plik | Co robi |
 |---|---|
-| `game.js` | mecz, sterowanie, kamera, HUD, synchronizacja |
+| `game.js` | mecz, sterowanie, kamera, powtórki, HUD, synchronizacja |
 | `sim.js` | fizyka i boty |
 | `gfx.js` | stadion, auta, efekty |
 | `net.js` | połączenie między graczami |

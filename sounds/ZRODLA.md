@@ -8,7 +8,6 @@ Wszystkie nagrania są na licencji CC0 1.0 (domena publiczna, podpis nie jest wy
 | opony | Landeplage, w zestawie Kenney Starter Kit Racing |
 | turbo, wybuch, bas | Kenney, Sci-fi Sounds (kenney.nl) |
 | gala0-2, blacha0-2, ladowanie, skok | Kenney, Impact Sounds (kenney.nl) |
-| start | Kenney, Interface Sounds (kenney.nl) |
+| start, paliwo | Kenney, Interface Sounds (kenney.nl) |
 | trybuny, salto, syrena | SoundKit, Soundza (github.com/soundza/soundkit) |
 | gol-trybuny | SoundKit (Soundza) oraz SFX Kit (Wyzowl) |
-| pierog | OpenGameArt, przez paczkę npm game-sound-effects |

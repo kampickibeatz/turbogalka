@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
 <title>Turbogała</title>
-<meta name="claude:search" content="Turbogała: gra 3D w przeglądarce, w której auta z turbo grają w piłkę wielką gałą oczną na arenie nad chmurami i wbijają ją w okrągłe portale. Tryb z botami, dzielony ekran na dwie osoby i mecze online na kod pokoju. Car football, arcade, multiplayer, piłka samochodowa.">
+<meta name="claude:search" content="Turbogała: gra 3D w przeglądarce, w której auta z turbo grają w piłkę wielką gałą oczną na arenie nad chmurami i wbijają ją do bramek. Tryb z botami, dzielony ekran na dwie osoby i mecze online na kod pokoju. Car football, arcade, multiplayer, piłka samochodowa.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -22,46 +22,45 @@ button.on{background:var(--ink);color:#07222b}
 <canvas id="c"></canvas>
 
 <style>
-#menu{position:fixed;inset:0;overflow:auto;touch-action:pan-y;display:flex;align-items:center;padding:16px clamp(16px,5vw,72px);background:linear-gradient(90deg,rgba(5,30,38,.82),rgba(5,30,38,.35) 45%,transparent 62%)}
-@media(max-width:820px){#menu{align-items:flex-start;padding-top:40vh!important;background:linear-gradient(transparent 14vh,rgba(5,30,38,.88) 46vh)}}#box{width:min(100%,440px);margin:auto 0}
-#menu h1{font-size:clamp(36px,7vw,54px);letter-spacing:-.02em}
-#menu p{margin:8px 0 12px;max-width:42ch}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
-.tabs button{padding:0 4px;font-size:16px}#binds{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;font-size:15px}#binds button{padding:0 6px;font-size:15px}#defkeys{margin:10px 0 12px;width:100%}
-.pan{display:grid;gap:12px}details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--dim)}details summary::before{content:'+';width:22px;font-size:22px}details[open] summary::before{content:'\2212'}details .row{margin-bottom:9px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>label{flex:0 0 92px;color:var(--dim)}
-.seg{display:flex;gap:6px;flex:1 1 220px}.seg button{flex:1;padding:0 6px}
-input[type=text]{min-height:46px;border:0;border-radius:8px;padding:0 14px;background:#0f3944;flex:1 1 150px;user-select:text;-webkit-user-select:text}
-#box .seg button,#box .tabs button{min-height:42px}#box .pan{gap:9px}#keys{color:var(--dim);font-size:15px;margin:0 0 10px!important}#keys b{color:var(--ink)}
-#rooms{display:grid;gap:6px}#rooms button{display:flex;justify-content:space-between;align-items:center}
-#net{font-size:15px;color:var(--dim);margin:0!important}
+#menu{position:fixed;inset:0;z-index:5;display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr)}
+#col{background:#07222b;padding:clamp(20px,5vh,52px) clamp(18px,3vw,40px) 24px;display:flex;flex-direction:column;gap:22px;overflow:auto;touch-action:pan-y;max-height:100vh}
+#ttl{font-size:clamp(32px,3.4vw,44px);letter-spacing:-.02em}
+#back{align-self:flex-start;background:none;padding:0;color:var(--dim);min-height:44px;margin-bottom:-16px}#back:hover{color:var(--ink)}
+#menu section{display:grid;gap:18px}
+#nav{display:grid;margin:0 -14px}#nav button,.lst button{display:flex;justify-content:space-between;align-items:center;background:none;text-align:left;min-height:58px;padding:0 14px;font:700 21px Unbounded,Barlow,sans-serif;border-radius:10px}
+#nav button span,.lst span{font:500 15px Barlow,sans-serif;color:var(--dim)}
+#nav button:hover,#nav button:focus-visible,.lst button:hover{background:var(--lime);color:#10240a}#nav button:hover span,#nav button:focus-visible span,.lst button:hover span{color:#2c4a12}
+.f{display:grid;gap:7px}.f>label,.f>b{font-size:15px;font-weight:600;color:var(--dim)}
+.seg{display:flex;background:#0f3640;border-radius:10px;padding:4px}.seg button{flex:1;min-height:42px;padding:0 6px;background:none;border-radius:7px}.seg button:hover{background:#1a4a56}.seg button.on{background:var(--ink);color:#07222b}
+input[type=text]{width:100%;min-height:50px;border:0;border-radius:10px;padding:0 14px;background:#0f3640;user-select:text;-webkit-user-select:text}input::placeholder{color:#7fa3a8;opacity:1}
+.two{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.two button{min-height:50px}
+.go{min-height:56px;font-size:19px}#menu p{margin:0;color:var(--dim);font-size:15px}
+#rooms{display:grid;gap:6px}#rooms button{display:flex;justify-content:space-between;align-items:center}#rooms:empty{display:none}
+#keys{display:grid;gap:8px}#keys b{color:var(--ink)}
+#binds{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;font-size:15px}#binds button{padding:0 4px;font-size:15px;min-height:44px;background:#0f3640}#binds button.on{background:var(--lime);color:#10240a}#defkeys{width:100%}
+#gar{align-self:end;justify-self:center;display:flex;align-items:center;gap:14px;margin-bottom:clamp(18px,6vh,60px)}#gar button{width:54px;height:54px;padding:0;border-radius:50%;background:#07222b;font-size:28px;line-height:1}#gar button:hover{background:var(--lime);color:#10240a}
+#gar div{min-width:190px;text-align:center;text-shadow:0 2px 14px #021}#gar b{display:block;font:900 30px/1.1 Unbounded,sans-serif}#gar span{font-weight:600}
+#menu.over{background:rgba(4,20,27,.55)}#menu.over #gar{visibility:hidden}
+@media(max-width:820px){#menu{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(210px,36vh) minmax(0,1fr)}#gar{grid-row:1;margin-bottom:10px}#gar b{font-size:22px}#col{grid-row:2;border-radius:18px 18px 0 0;padding-top:20px;gap:16px;max-height:none}#nav button{min-height:52px;font-size:18px}#menu.over{grid-template-rows:0 1fr}}
 </style>
-<main id="menu"><div id="box">
-<h1>Turbogała</h1>
-<p>Odpal turbo, rozpędź się po ścianie i wbij wielką gałę w portal przeciwnika.</p>
-<div class="tabs" id="tabs"><button data-m="solo" class="on">Z botami</button><button data-m="online">Online</button><button data-m="split">We dwoje</button><button data-m="train">Trening</button></div>
-<div class="pan">
- <div class="row"><label for="nick">Ksywka</label><input type="text" id="nick" maxlength="14" autocomplete="off" placeholder="Twoja ksywka"></div>
- <div class="row"><label>Auto</label><div class="seg" id="s-car"></div></div>
- <div id="on" hidden style="display:grid;gap:10px">
-  <p id="net">Łączę z siecią…</p>
-  <div class="row"><input type="text" id="code" maxlength="12" autocomplete="off" placeholder="Kod pokoju, np. gala7" aria-label="Kod pokoju"><button id="join">Dołącz</button></div>
-  <button id="quick">Zagraj z kimkolwiek</button>
-  <div id="rooms"></div>
-  <claude-share></claude-share>
- </div>
- <button class="go" id="play" disabled>Ładuję arenę…</button>
- <details><summary>Ustawienia meczu i grafiki</summary>
- <div class="row"><label>Skład</label><div class="seg" id="s-size"></div></div>
- <div class="row"><label>Boty</label><div class="seg" id="s-diff"></div></div>
- <div class="row"><label>Mecz</label><div class="seg" id="s-len"></div></div>
- <div class="row"><label>Kamera</label><div class="seg" id="s-cam"></div></div>
- <div class="row"><label>Wstrząsy</label><div class="seg" id="s-shake"></div></div>
- <div class="row"><label>Grafika</label><div class="seg" id="s-q"></div></div>
- </details>
- <details><summary>Sterowanie</summary><p id="keys"></p><div id="bindbox"><div id="binds"></div><button id="defkeys">Przywróć domyślne klawisze</button></div></details>
+<main id="menu"><div id="col">
+<button id="back" hidden>‹ Wróć</button>
+<h1 id="ttl">Turbogała</h1>
+<section data-s="main"><div id="nav"><button data-go="solo">Graj z botami</button><button data-go="online">Online</button><button data-go="split">We dwoje</button><button data-go="train">Trening</button><button data-go="set">Ustawienia</button></div></section>
+<section data-s="pause" class="lst" style="margin:0 -14px;gap:0"><button data-p="res">Wróć do gry</button><button data-p="set">Ustawienia</button><button data-p="out">Zakończ mecz</button></section>
+<section data-s="online"><p id="net">Łączę z siecią…</p><button class="go" id="quick">Zagraj z kimkolwiek</button><button id="make">Stwórz pokój dla znajomych</button>
+ <div class="f"><label for="code">Masz kod od znajomego?</label><div class="two"><input type="text" id="code" maxlength="12" autocomplete="off" placeholder="Wpisz kod"><button id="join">Dołącz</button></div></div><div id="rooms"></div><claude-share></claude-share></section>
+<section data-s="online"><h2 style="font-size:20px;margin-top:8px">Ustawienia nowego pokoju</h2></section>
+<section data-s="solo split online"><div class="f"><b>Skład</b><div class="seg" id="s-size"></div></div><div class="f"><b>Poziom botów</b><div class="seg" id="s-diff"></div></div><div class="f"><b>Długość meczu</b><div class="seg" id="s-len"></div></div></section>
+<section data-s="split"><p><b style="color:var(--lime)">Gracz 1:</b> WSAD, spacja skok, lewy Shift turbo, Q i E drift.</p><p><b style="color:var(--rasp)">Gracz 2:</b> strzałki, Enter skok, prawy Shift turbo, przecinek i kropka drift. Pad też działa.</p></section>
+<section data-s="solo split"><button class="go" id="play">Graj</button></section>
+<section data-s="set"><div class="lst" style="margin:0 -14px"><button data-go="keys">Sterowanie</button></div><div class="f"><b>Grafika</b><div class="seg" id="s-q"></div></div><div class="f"><b>Odległość kamery</b><div class="seg" id="s-cam"></div></div><div class="f"><b>Wstrząsy kamery</b><div class="seg" id="s-shake"></div></div><div class="f"><b>Dźwięk kibiców</b><div class="seg" id="s-crowd"></div></div></section>
+<section data-s="keys"><div id="binds"></div><button id="defkeys">Przywróć domyślne klawisze</button><div id="keys"><p><b>Skok:</b> przytrzymaj, żeby skoczyć wyżej. Drugi skok z kierunkiem robi salto.</p><p><b>Turbo:</b> ładują je kanistry na boisku.</p><p><b>Pad:</b> lewa gałka jazda, RT gaz, LT hamulec, A skok, B turbo, X drift, LB i RB obrót, Y kamera.</p></div></section>
+<section data-s="main online"><div class="f"><label for="nick">Twoja ksywka</label><input type="text" id="nick" maxlength="14" autocomplete="off" placeholder="Gracz"></div></section>
+<p id="load">Ładuję arenę…</p>
 </div>
-</div></main>
+<div id="gar"><button id="c0" aria-label="Poprzednie auto">‹</button><div><b id="cn">Osa</b><span id="cd"></span></div><button id="c1" aria-label="Następne auto">›</button></div>
+</main>
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none}
@@ -76,6 +75,7 @@ input[type=text]{min-height:46px;border:0;border-radius:8px;padding:0 14px;backg
 .tb span{position:relative;font-size:28px}
 .cm{position:absolute;right:20px;bottom:132px;width:104px;white-space:nowrap;display:flex;justify-content:flex-end;transition:opacity .3s;text-align:center;font-size:14px;font-weight:700;text-shadow:0 1px 6px #021}
 
+#rep{position:absolute;inset:0}#rep i{position:absolute;left:0;right:0;height:9%;background:#04181f}#rep i+i{bottom:0}#rep b{position:absolute;left:24px;bottom:calc(9% + 16px);font-size:24px;background:var(--ink);color:#07222b;padding:9px 16px;border-radius:8px}#rep span{position:absolute;right:24px;bottom:calc(9% + 22px);font-weight:700;text-shadow:0 1px 8px #021}
 .ar{position:absolute;width:0;height:0;border:15px solid transparent;border-top:0;border-bottom:26px solid #ffb52e;filter:drop-shadow(0 2px 6px #021)}
 #tl{position:absolute;left:12px;top:12px;display:flex;gap:8px;pointer-events:auto}#tl button{min-height:44px;background:var(--pan);padding:0 14px}
 #info{position:absolute;left:14px;top:66px;font-size:15px;font-weight:600;text-shadow:0 1px 6px #021}
@@ -89,6 +89,7 @@ input[type=text]{min-height:46px;border:0;border-radius:8px;padding:0 14px;backg
 <div id="hud" hidden>
  <div id="views"></div>
  <div id="sb" class="num"><span id="s0">0</span><span id="clk">3:00</span><span id="s1">0</span></div>
+ <div id="rep" hidden><i></i><i></i><b class="num">Powtórka</b><span id="rs"></span></div>
  <div id="big" class="num"></div><div id="sub"></div>
  <div id="tl"><button id="quit">Menu</button><button id="mute">Wycisz</button><button id="copy" hidden>Kopiuj zaproszenie</button></div>
  <div id="info"></div>
@@ -98,8 +99,8 @@ input[type=text]{min-height:46px;border:0;border-radius:8px;padding:0 14px;backg
 </div>
 
 <script>
-window.addEventListener('error',e=>{const p=document.getElementById('play');if(p.disabled&&!/WebGL/.test(p.textContent)){p.textContent='Nie udało się załadować gry. Odśwież stronę.'}});
-setTimeout(()=>{const p=document.getElementById('play');if(p.disabled&&/^Ładuję/.test(p.textContent))p.textContent='Ładowanie trwa długo. Sprawdź internet i odśwież.'},25000);
+window.addEventListener('error',()=>{const p=document.getElementById('load');if(!p.hidden&&!/WebGL/.test(p.textContent))p.textContent='Nie udało się załadować gry. Odśwież stronę.'});
+setTimeout(()=>{const p=document.getElementById('load');if(!p.hidden&&/^Ładuję/.test(p.textContent))p.textContent='Ładowanie trwa długo. Sprawdź internet i odśwież.'},25000);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script type="module" src="./game.js"></script>
