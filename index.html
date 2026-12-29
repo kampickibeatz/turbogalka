@@ -26,8 +26,8 @@ button.on{background:var(--ink);color:#07222b}
 @media(max-width:820px){#menu{align-items:flex-start;padding-top:40vh!important;background:linear-gradient(transparent 14vh,rgba(5,30,38,.88) 46vh)}}#box{width:min(100%,440px);margin:auto 0}
 #menu h1{font-size:clamp(36px,7vw,54px);letter-spacing:-.02em}
 #menu p{margin:8px 0 12px;max-width:42ch}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
-.tabs button{padding:0 6px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.tabs button{padding:0 4px;font-size:16px}#binds{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;font-size:15px}#binds button{padding:0 6px;font-size:15px}#defkeys{margin:10px 0 12px;width:100%}
 .pan{display:grid;gap:12px}details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--dim)}details summary::before{content:'+';width:22px;font-size:22px}details[open] summary::before{content:'\2212'}details .row{margin-bottom:9px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>label{flex:0 0 92px;color:var(--dim)}
 .seg{display:flex;gap:6px;flex:1 1 220px}.seg button{flex:1;padding:0 6px}
@@ -39,7 +39,7 @@ input[type=text]{min-height:46px;border:0;border-radius:8px;padding:0 14px;backg
 <main id="menu"><div id="box">
 <h1>Turbogała</h1>
 <p>Odpal turbo, rozpędź się po ścianie i wbij wielką gałę w portal przeciwnika.</p>
-<div class="tabs" id="tabs"><button data-m="solo" class="on">Z botami</button><button data-m="online">Online</button><button data-m="split">We dwoje</button></div>
+<div class="tabs" id="tabs"><button data-m="solo" class="on">Z botami</button><button data-m="online">Online</button><button data-m="split">We dwoje</button><button data-m="train">Trening</button></div>
 <div class="pan">
  <div class="row"><label for="nick">Ksywka</label><input type="text" id="nick" maxlength="14" autocomplete="off" placeholder="Twoja ksywka"></div>
  <div class="row"><label>Auto</label><div class="seg" id="s-car"></div></div>
@@ -55,9 +55,11 @@ input[type=text]{min-height:46px;border:0;border-radius:8px;padding:0 14px;backg
  <div class="row"><label>Skład</label><div class="seg" id="s-size"></div></div>
  <div class="row"><label>Boty</label><div class="seg" id="s-diff"></div></div>
  <div class="row"><label>Mecz</label><div class="seg" id="s-len"></div></div>
+ <div class="row"><label>Kamera</label><div class="seg" id="s-cam"></div></div>
+ <div class="row"><label>Wstrząsy</label><div class="seg" id="s-shake"></div></div>
  <div class="row"><label>Grafika</label><div class="seg" id="s-q"></div></div>
  </details>
- <details><summary>Sterowanie</summary><p id="keys"></p></details>
+ <details><summary>Sterowanie</summary><p id="keys"></p><div id="bindbox"><div id="binds"></div><button id="defkeys">Przywróć domyślne klawisze</button></div></details>
 </div>
 </div></main>
 
@@ -73,6 +75,8 @@ input[type=text]{min-height:46px;border:0;border-radius:8px;padding:0 14px;backg
 .tb::before{content:"";position:absolute;inset:7px;border-radius:50%;background:rgba(5,28,36,.88)}
 .tb span{position:relative;font-size:28px}
 .cm{position:absolute;right:20px;bottom:132px;width:104px;white-space:nowrap;display:flex;justify-content:flex-end;transition:opacity .3s;text-align:center;font-size:14px;font-weight:700;text-shadow:0 1px 6px #021}
+
+.ar{position:absolute;width:0;height:0;border:15px solid transparent;border-top:0;border-bottom:26px solid #ffb52e;filter:drop-shadow(0 2px 6px #021)}
 #tl{position:absolute;left:12px;top:12px;display:flex;gap:8px;pointer-events:auto}#tl button{min-height:44px;background:var(--pan);padding:0 14px}
 #info{position:absolute;left:14px;top:66px;font-size:15px;font-weight:600;text-shadow:0 1px 6px #021}
 #end{position:absolute;inset:auto 0 12%;display:flex;gap:10px;justify-content:center;pointer-events:auto}

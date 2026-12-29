@@ -1,7 +1,7 @@
 // Fizyka: arena jako pole odległości (SDF), auta, piłka, boty.
 import {Vector3 as V,Quaternion as Q} from 'three';
 export const HX=46,HZ=68,H=31,RC=23,R=7,BR=2.3,CY=10.8,RR=6.8,RIDE=.75;
-const G=20,GB=14,EXT=new V(.98,.5,1.8),Y=new V(0,1,0);
+const G=20,GB=17,EXT=new V(.98,.5,1.8),Y=new V(0,1,0);
 export const clamp=(x,a,b)=>x<a?a:x>b?b:x;
 function out2(x,z){const a=Math.abs(x)-(HX-RC),b=Math.abs(z)-(HZ-RC);return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-RC}
 export function sdf(x,y,z){const a=out2(x,z)+R,b=Math.abs(y-H/2)-H/2+R;return R-Math.hypot(Math.max(a,0),Math.max(b,0))-Math.min(Math.max(a,b),0)}
@@ -21,33 +21,38 @@ function rot(q,ax,a){dq.setFromAxisAngle(ax,a);q.premultiply(dq).normalize()}
 function align(c,k){t.crossVectors(up,n);const s=t.length(),a=Math.atan2(s,up.dot(n));if(a<1e-4)return;if(s<1e-3)t.copy(f);else t.divideScalar(s);rot(c.q,t,a*k)}
 export function stepCar(c,i,dt){
  let h=sdf(c.p.x,c.p.y,c.p.z);normal(c.p,n);up.set(0,1,0).applyQuaternion(c.q);f.set(0,0,1).applyQuaternion(c.q);
- c.jumpT-=dt;const jp=i.jump&&!c.pj;c.pj=i.jump;c.steer+=(i.steer-c.steer)*Math.min(1,dt*12);
- const g=c.ground=h<1.2&&up.dot(n)>.6&&c.jumpT<=0;c.burn=!!i.turbo&&c.turbo>0;if(c.burn)c.turbo=Math.max(0,c.turbo-26*dt);else c.turbo=Math.min(100,c.turbo+1.6*dt);
+ c.jumpT-=dt;const jp=i.jump&&!c.pj;c.pj=i.jump;c.steer+=(i.steer-c.steer)*Math.min(1,dt*26);
+ const g=c.ground=h<1.25&&up.dot(n)>.42&&c.jumpT<=0;c.burn=!!i.turbo&&c.turbo>0;if(c.burn)c.turbo=Math.max(0,c.turbo-26*dt);else c.turbo=Math.min(100,c.turbo+1.6*dt);
  c.v.y-=G*dt;c.drift=false;let ev=null;
  if(g){
-  c.airT=0;c.dbl=true;c.flipT=0;align(c,Math.min(1,15*dt));f.set(0,0,1).applyQuaternion(c.q);f.addScaledVector(n,-f.dot(n)).normalize();r.crossVectors(f,n);
+  c.airT=0;c.dbl=true;c.pg=Math.sign(i.pitch||0);c.hold=0;c.flipT=0;align(c,Math.min(1,15*dt));f.set(0,0,1).applyQuaternion(c.q);f.addScaledVector(n,-f.dot(n)).normalize();r.crossVectors(f,n);
   const vn=c.v.dot(n);let a=(RIDE-h)*240-vn*26;if(n.y<.35&&c.v.lengthSq()<70)a=Math.max(0,a);c.v.addScaledVector(n,a*dt);
   let vf=c.v.dot(f);const vs=c.v.dot(r),T=i.thr;let acc=0;
   if(Math.abs(T)>.05){if(vf*T<-.5)acc=T*58;else if(Math.abs(vf)<31*Math.abs(T))acc=T*36*(1-Math.abs(vf)/35)+T*3}else acc=-clamp(vf*2,-7,7);
   if(c.burn&&vf<49)acc+=30;c.v.addScaledVector(f,acc*dt);
-  c.drift=!!i.drift&&Math.abs(vf)>6;c.v.addScaledVector(r,-vs*(1-Math.exp(-(c.drift?1.8:10)*dt)));
-  vf=c.v.dot(f);const rad=5.2+Math.abs(vf)*.33;c.yaw+=(c.steer*vf/rad*(c.drift?1.55:1)-c.yaw)*Math.min(1,14*dt);
+  c.drift=!!i.drift&&Math.abs(vf)>6;c.v.addScaledVector(r,-vs*(1-Math.exp(-(c.drift?2:13)*dt)));
+  vf=c.v.dot(f);const rad=4.4+Math.abs(vf)*.36;c.yaw+=(c.steer*vf/rad*(c.drift?1.9:1)-c.yaw)*Math.min(1,24*dt);
   rot(c.q,n,-c.yaw*dt);t.copy(n);if(!c.drift)c.v.applyAxisAngle(t,-c.yaw*dt);c.w.copy(n).multiplyScalar(-c.yaw);
-  if(jp){c.v.addScaledVector(n,11.5);c.jumpT=.14;ev='jump'}
+  if(jp){c.v.addScaledVector(n,10);c.jumpT=.12;c.hold=.2;ev='jump'}
  }else{
-  c.airT+=dt;if(c.burn)c.v.addScaledVector(f,27*dt);
+  c.airT+=dt;
+  // przytrzymany skok = wyższy skok
+  if(c.hold>0){if(i.jump){c.v.addScaledVector(up,13*dt);c.hold-=dt}else c.hold=0}
+  // gaz wciśnięty jeszcze na ziemi nie wbija nosa w murawę; pochylenie działa po puszczeniu i ponownym wciśnięciu
+  let pit=i.pitch;if(c.pg){if(Math.sign(pit||0)!==c.pg)c.pg=0;else pit=0}
+  if(c.burn)c.v.addScaledVector(f,27*dt);
   if(jp&&c.dbl&&c.airT<1.7&&c.flipT<=0){c.dbl=false;ev='jump';const m=Math.hypot(i.pitch,i.steer);
-   if(m>.3){t.set(f.x,0,f.z);if(t.lengthSq()<.01)t.set(up.x,0,up.z);t.normalize();u.set(-t.z,0,t.x);t.multiplyScalar(i.pitch/m).addScaledVector(u,i.steer/m);c.v.addScaledVector(t,13);if(c.v.y<0)c.v.y*=.3;c.flipAx.crossVectors(Y,t).normalize();c.flipT=.6;ev='flip'}
+   if(m>.3){t.set(f.x,0,f.z);if(t.lengthSq()<.01)t.set(up.x,0,up.z);t.normalize();u.set(-t.z,0,t.x);t.multiplyScalar(i.pitch/m).addScaledVector(u,i.steer/m);c.v.addScaledVector(t,15);if(c.v.y<0)c.v.y*=.3;c.flipAx.crossVectors(Y,t).normalize();c.flipT=.6;ev='flip'}
    else c.v.addScaledVector(up,10)}
   if(c.flipT>0){c.flipT-=dt;c.w.copy(c.flipAx).multiplyScalar(c.flipT>0?10.4:0);c.v.y-=c.v.y*Math.min(1,3*dt)}
-  else{const free=!i.pitch&&!i.steer&&!i.roll;t.set(i.pitch*4.6,-i.steer*3.4,i.roll*5.5).applyQuaternion(c.q);c.w.lerp(t,Math.min(1,(free?2.5:7)*dt));
-   if(free&&h<8&&c.v.dot(n)<0){t.crossVectors(up,n);c.w.addScaledVector(t,26*dt)}}
+  else{const free=!pit&&!i.steer&&!i.roll;t.set(pit*4.8,-i.steer*3.8,i.roll*6).applyQuaternion(c.q);c.w.lerp(t,Math.min(1,(free?5:10)*dt));
+   if(free&&h<12&&c.v.dot(n)<1&&c.airT>.25){t.crossVectors(up,n);c.w.addScaledVector(t,58*dt)}}
   const wl=c.w.length();if(wl>1e-4)rot(c.q,t.copy(c.w).divideScalar(wl),wl*dt);
  }
  const sp=c.v.length();if(sp>54)c.v.multiplyScalar(54/sp);
  c.p.addScaledVector(c.v,dt);h=sdf(c.p.x,c.p.y,c.p.z);
  if(h<.68){normal(c.p,n);c.p.addScaledVector(n,.68-h);const vn=c.v.dot(n);if(vn<0){c.v.addScaledVector(n,-vn*1.12);if(vn<-9)ev=ev||'land'}
-  if(c.jumpT<=0&&!g){c.flipT=0;up.set(0,1,0).applyQuaternion(c.q);align(c,Math.min(1,6*dt));c.v.multiplyScalar(1-.8*dt)}}
+  if(c.jumpT<=0&&!g){c.flipT=0;up.set(0,1,0).applyQuaternion(c.q);align(c,Math.min(1,15*dt));c.v.multiplyScalar(1-.25*dt)}}
  for(const p of PADS)if(p.cd<=0&&c.p.y<2.6&&c.turbo<99&&Math.hypot(c.p.x-p.x,c.p.z-p.z)<(p.big?3:2.1)){p.cd=p.big?9:4;c.turbo=Math.min(100,c.turbo+(p.big?100:22));ev='pad'}
  return ev}
 
@@ -55,7 +60,7 @@ export function stepBall(b,dt){
  b.v.y-=GB*dt;b.v.multiplyScalar(1-.035*dt);
  const s=Math.sign(b.p.z)||1;t.set(-b.p.x,CY-b.p.y,s*HZ-b.p.z);const d=t.length();if(d<11)b.v.addScaledVector(t,10*dt/Math.max(d,1));
  const sp=b.v.length();if(sp>72)b.v.multiplyScalar(72/sp);b.p.addScaledVector(b.v,dt);let hit=0;
- const h=sdf(b.p.x,b.p.y,b.p.z);if(h<BR){normal(b.p,n);b.p.addScaledVector(n,BR-h);const vn=b.v.dot(n);if(vn<0){hit=-vn;b.v.addScaledVector(n,-vn*(vn<-1.6?1.66:1))}
+ const h=sdf(b.p.x,b.p.y,b.p.z);if(h<BR){normal(b.p,n);b.p.addScaledVector(n,BR-h);const vn=b.v.dot(n);if(vn<0){hit=-vn;b.v.addScaledVector(n,-vn*(vn<-1.6?1.6:1))}
   t.crossVectors(n,b.v).divideScalar(BR);b.w.lerp(t,.12);b.v.multiplyScalar(1-.16*dt)}
  const wl=b.w.length();if(wl>1e-4)rot(b.q,t.copy(b.w).divideScalar(wl),wl*dt);return hit}
 export const inGoal=b=>Math.abs(b.p.z)>HZ-BR-.9&&Math.hypot(b.p.x,b.p.y-CY)<RR?(b.p.z>0?1:0):-1;
@@ -65,8 +70,8 @@ export function carBall(c,b){ // zwraca siłę uderzenia, 0 = brak kontaktu
  u.set(clamp(t.x,-EXT.x,EXT.x),clamp(t.y,-EXT.y,EXT.y),clamp(t.z,-EXT.z,EXT.z));t.sub(u);const d=t.length();if(d>=BR)return 0;
  if(d<1e-3)t.set(0,1,0);else t.divideScalar(d);t.applyQuaternion(c.q);b.p.addScaledVector(t,BR-d);
  u.applyQuaternion(c.q);r.crossVectors(c.w,u).add(c.v).sub(b.v);const vn=r.dot(t);if(vn<=0)return .01;
- b.v.addScaledVector(t,vn*1.35);c.v.addScaledVector(t,-vn*.22);
- if(vn>4){u.subVectors(b.p,c.p);u.y*=.5;u.normalize();b.v.addScaledVector(u,Math.min(vn*.36,13));b.v.y+=vn*.07}
+ b.v.addScaledVector(t,vn*1.16);c.v.addScaledVector(t,-vn*.16);
+ if(vn>4){u.subVectors(b.p,c.p);u.y*=.5;u.normalize();b.v.addScaledVector(u,Math.min(vn*.2,9));b.v.y+=vn*.07}
  b.w.crossVectors(t,c.v).multiplyScalar(.3);return Math.max(vn,.01)}
 export function carCar(a,b,la,lb){t.subVectors(b.p,a.p);const d=t.length();if(d>2.7||d<.01)return 0;t.divideScalar(d);const o=(2.7-d)/2;
  if(la)a.p.addScaledVector(t,-o);if(lb)b.p.addScaledVector(t,o);r.subVectors(a.v,b.v);const vn=r.dot(t);if(vn<=0)return 0;const k=vn*(vn>22?.95:.65);
