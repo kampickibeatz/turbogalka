@@ -2,6 +2,7 @@ import * as T from 'three';
 import * as S from './sim.js';
 import {build,post,makeCar,tag,CARS,COL,uT,uBall,uEx} from './gfx.js';
 import {P2P} from './net.js';
+import {loadBeasts} from './beasts.js';
 import {sound} from './audio.js';
 const $=i=>document.getElementById(i),{clamp}=S,V=T.Vector3;
 // ---- ustawienia
@@ -18,7 +19,7 @@ const nick=()=>cfg.nick||'Gracz';
 if(!document.createElement('canvas').getContext('webgl2')){$('load').textContent='Brak WebGL. Włącz akcelerację sprzętową w przeglądarce.';throw new Error('webgl')}
 const renderer=new T.WebGLRenderer({canvas:$('c'),powerPreference:'high-performance'});renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.toneMapping=T.AgXToneMapping;renderer.toneMappingExposure=1.12;
 await Promise.race([Promise.all(['900 40px Unbounded','700 40px Cinzel'].map(f=>document.fonts.load(f,'Gałaąę'))).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
-const W=build(renderer),P=post(renderer,W.scene),cams=[0,1].map(()=>new T.PerspectiveCamera(70,1,.3,2600));
+await loadBeasts();const W=build(renderer),P=post(renderer,W.scene),cams=[0,1].map(()=>new T.PerspectiveCamera(70,1,.3,2600));
 P.fog.sun=W.sun;let lvl=0;const PR=[1.5,1.2,1,.85,.7,.6];
 function quality(reset){if(reset)lvl=cfg.q==='lo'?5:cfg.q==='hi'?0:clamp(cfg.lv2|0,0,5);const pr=cfg.q==='hi'?Math.min(devicePixelRatio,2):Math.min(devicePixelRatio,PR[lvl]);renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);P.c.setPixelRatio(pr);P.c.setSize(innerWidth,innerHeight);W.grass.visible=lvl<4;const ms=cfg.q==='hi'?4:lvl<1?4:lvl<4?2:0;P.rt.forEach(t=>{if(t.samples!==ms){t.samples=ms;t.dispose()}});const bk=cfg.q==='hi'?1:lvl<2?.6:.4;P.bloom.setSize(innerWidth*pr*bk,innerHeight*pr*bk);P.bloom.enabled=lvl<5;P.fog.enabled=lvl<5;P.fog.uniforms.N.value=lvl<1?14:lvl<3?10:7;P.fog.uniforms.ao.value=lvl<3?1:0;W.dust.u.h.value=innerHeight*pr/(G.mode==='split'?2:1);W.crowd.q=lvl<2?1:lvl<4?.75:.5;
  const n=G.mode==='split'?2:1;cams.forEach(c=>{c.aspect=innerWidth/(innerHeight/n);c.updateProjectionMatrix()});W.fx.u.h.value=innerHeight*pr/n}
@@ -159,7 +160,7 @@ function visuals(dt,ac,r){uT.value+=dt;const b=G.ball,fx=W.fx,hid=G.m.ph==='goal
  if(!r)W.tracks.add('b',W.ball.position.x,W.ball.position.z,1.45,1.94,!hid&&b.p.y<S.BR+.3);if(G.cr&&!r){W.tracks.stamp(G.cr[0],G.cr[1],1.5+G.cr[2]*.035,.5+G.cr[2]*.02);for(let k=0;k<22;k++){const a=k/22*6.28,v=3+G.cr[2]*.22;W.dust.add(G.cr[0]+Math.cos(a)*1.6,.4,G.cr[1]+Math.sin(a)*1.6,Math.cos(a)*v,1.5+Math.random()*2,Math.sin(a)*v,1,1.5,dc,1,.6)}G.cr=null};if(!hid&&b.p.y<S.BR+.4&&bs>14&&Math.random()<.5)W.dust.add(b.p.x,.4,b.p.z,b.v.x*.2+(Math.random()-.5)*4,1.6,b.v.z*.2+(Math.random()-.5)*4,1,1.7,dc,1,.5);W.dust.step(dt);W.tracks.flush(renderer,dt);
  S.PADS.forEach((p,i)=>{const o=W.pads[i],a=p.cd<=0;o.o.visible=a;o.o.rotation.y=uT.value*2+i;o.o.position.y=o.y+Math.sin(uT.value*2.4+i)*.12;o.m.color.setRGB(a?2.6:.12,a?1.5:.12,a?.35:.1);if(p.big&&a&&Math.random()<.12)fx.add(p.x+(Math.random()-.5)*2.4,.4,p.z+(Math.random()-.5)*2.4,0,4,0,1,.3,new T.Color('#ffae2b'),1.6)});
  if(G.wave){G.wave+=dt;const s=G.wave*46;W.wave.scale.setScalar(s);W.wave.lookAt(cams[0].position);W.wave.material.opacity=Math.max(0,1-G.wave*1.2);if(G.wave>.85){G.wave=0;W.wave.visible=false}}
- if(G.ex){G.ex+=dt*.5;if(G.ex>1.6)G.ex=0}uEx.value=G.ex?Math.max(.001,G.m.ph==='goal'?G.ex:G.ex*.7):0;G.shake*=Math.exp(-dt*3.4);W.portals.forEach(p=>p.f.value*=Math.exp(-dt*1.6));fx.step(dt)}
+ if(G.ex){G.ex+=dt*.5;if(G.ex>1.6)G.ex=0}uEx.value=G.ex?Math.max(.001,G.m.ph==='goal'?G.ex:G.ex*.7):0;G.shake*=Math.exp(-dt*3.4);W.portals.forEach(p=>{p.f.value*=Math.exp(-dt*1.6);p.g.userData.f?.()});fx.step(dt)}
 const BRmark=y=>S.BR*(1+clamp((y-2)/16,0,1)*.9);
 
 // ---- HUD

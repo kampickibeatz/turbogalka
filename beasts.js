@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const SH=[.46,1.42]; // bark ręki z bronią: x, y
-export function beast(kind,q){const L=[],seg=[5,8,16,12][q],sg2=[3,6,12,9][q];
+function prim(kind,q){const L=[],seg=[5,8,16,12][q],sg2=[3,6,12,9][q];
  // c kolor, t = ile koloru drużyny, a = 1 gdy część rusza się z ręką
  const add=(g,c,t=0,a=0)=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count,k=new T.Color(c),C=new Float32Array(n*3),A=new Float32Array(n*2);for(let i=0;i<n;i++){k.toArray(C,i*3);A[i*2]=t;A[i*2+1]=a}g.deleteAttribute('uv');g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('aT',new T.BufferAttribute(A,2));L.push(g)};
  const S=(x,y,z,rx,ry,rz,c,t,a)=>add(new T.SphereGeometry(1,seg,sg2).scale(rx,ry,rz).translate(x,y,z),c,t,a);
@@ -55,3 +55,13 @@ export function beast(kind,q){const L=[],seg=[5,8,16,12][q],sg2=[3,6,12,9][q];
   B(-D.w-.04,1.1,.48,.6,.92,.07,'#7a4a26',.9);S(-D.w-.04,1.1,.52,.13,.13,.07,gold)}
  const g=mergeGeometries(L);g.computeVertexNormals&&q===0&&g.computeVertexNormals();return g}
 export const PIV=SH;
+
+// Wyrzeźbione modele (models/*.json): pozycje int16, normalne, kolor z zapieczonym cieniem, barwa drużyny, waga ręki z bronią.
+const NAMES=['boar','mino','satyr','cyc','liz'],DATA=[];
+const dec=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
+export async function loadBeasts(){await Promise.all(NAMES.map(async(n,i)=>{try{const r=await fetch(new URL('./models/'+n+'.json',import.meta.url));if(r.ok)DATA[i]=await r.json()}catch{}}))}
+// q: 0 daleko, 1 średnio, 3 blisko, 2 posągi
+export function beast(kind,q){const d=DATA[kind]?.[['l','m','s','h'][q]];if(!d)return prim(kind,q);
+ const n=d.n,p=dec(d.p,Int16Array),b=dec(d.q,Uint8Array),nb=new Int8Array(b.buffer),P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),A=new Float32Array(n*2),k=new T.Color();
+ for(let i=0;i<n;i++){for(let j=0;j<3;j++){P[i*3+j]=p[i*3+j]/8000;N[i*3+j]=nb[i*12+j]/127}k.setRGB(b[i*12+4]/255,b[i*12+5]/255,b[i*12+6]/255,T.SRGBColorSpace).toArray(C,i*3);A[i*2]=b[i*12+8]/255;A[i*2+1]=b[i*12+9]/255}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('aT',new T.BufferAttribute(A,2));g.setIndex(new T.BufferAttribute(dec(d.i,Uint16Array),1));return g}
