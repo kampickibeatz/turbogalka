@@ -62,7 +62,7 @@ export function stepCar(c,i,dt){
  }
  const sp=c.v.length();if(sp>66)c.v.multiplyScalar(66/sp);
  c.p.addScaledVector(c.v,dt);h=sdf(c.p.x,c.p.y,c.p.z);
- if(h<.68){normal(c.p,n);c.p.addScaledVector(n,.68-h);const vn=c.v.dot(n);if(vn<0){if(vn<-6){up.set(0,1,0).applyQuaternion(c.q);const q=-vn*(up.dot(n)>.6?.32:1);if(q>(c.im||0)){c.im=q;(c.imn=c.imn||new V()).copy(n)}}c.v.addScaledVector(n,-vn*1.12);if(vn<-9)ev=ev||'land'}
+ if(h<.68){normal(c.p,n);c.p.addScaledVector(n,.68-h);const vn=c.v.dot(n);if(vn<0){if(vn<-6){up.set(0,1,0).applyQuaternion(c.q);const q=-vn*(up.dot(n)>.6?.42:1);if(q>(c.im||0)){c.im=q;(c.imn=c.imn||new V()).copy(n)}}c.v.addScaledVector(n,-vn*1.12);if(vn<-9)ev=ev||'land'}
   if(c.jumpT<=0&&!g){c.flipT=0;up.set(0,1,0).applyQuaternion(c.q);align(c,Math.min(1,15*dt));c.v.multiplyScalar(1-.25*dt)}}
  for(const p of PADS)if(p.cd<=0&&c.p.y<2.6&&c.turbo<99&&Math.hypot(c.p.x-p.x,c.p.z-p.z)<(p.big?3:2.1)){p.cd=p.big?9:4;c.turbo=Math.min(100,c.turbo+(p.big?100:35));ev='pad'}
  return ev}
