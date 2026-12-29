@@ -16,7 +16,7 @@ export class P2P{
  peer(id,presence){return{peer:id,by:null,isMe:id===this.id,sameTab:id===this.id,kind:'viewer',guest:false,presence,updatedAt:Date.now()}}
  // --- pokój
  async enter(code){this.leave();this.code=code;const tk=this.tk={};for(let i=0;i<5&&this.tk===tk;i++){const r=await this.anchor(code,tk);if(this.tk!==tk){return'cancel'}if(r!=='retry')return r;await new Promise(r=>setTimeout(r,900))}return'fail'}
- anchor(code,tk){return new Promise(res=>{const id='turbogala-v1-'+code,a=this.mk(id);let done=false;const fin=r=>{if(!done){done=true;clearTimeout(to);res(r)}};const to=setTimeout(()=>{a.destroy();fin('retry')},9000);
+ anchor(code,tk){return new Promise(res=>{const id='turbogala-v2-'+code,a=this.mk(id);let done=false;const fin=r=>{if(!done){done=true;clearTimeout(to);res(r)}};const to=setTimeout(()=>{a.destroy();fin('retry')},9000);
   a.on('open',()=>{if(this.tk!==tk){a.destroy();return fin('cancel')}this.anc=a;fin('host')});
   a.on('connection',c=>c.on('open',()=>{const ids=[...this.ps.keys()];const full=ids.length>=MAX&&!ids.includes(c.peer);c.send(full?{full:1}:{ids});setTimeout(()=>c.close(),1500)}));
   a.on('disconnected',()=>{if(this.anc===a&&!a.destroyed)setTimeout(()=>{try{a.reconnect()}catch{}},1500)});
@@ -33,7 +33,7 @@ export class P2P{
  drop(id){const c=this.con.get(id);this.con.delete(id);if(this.rx[id])this.rx[id].t=0;try{c?.close()}catch{}const q=this.ps.get(id);if(q){this.ps.delete(id);this.fire([],[],[q])}}
  beat(){const now=performance.now();for(const id of[...this.con.keys()])if(this.rx[id]?.t&&now-this.rx[id].t>9000)this.drop(id);if(!this.code)return;this.cast({n:++this.n,p:this.mine,ids:[...this.con.keys()].slice(0,MAX)});
   // kotwica zniknęła razem z graczem: przejmuje ją obecny o najniższym ID
-  if(!this.anc&&this.tk&&!this.busy&&this.inn&&[...this.ps.keys()].sort()[0]===this.id&&now-(this.la||0)>5000){this.la=now;this.busy=1;const tk=this.tk,id='turbogala-v1-'+this.code;const a=this.mk(id);const off=()=>{this.busy=0};a.on('open',()=>{off();if(this.tk!==tk)return a.destroy();this.anc=a});a.on('connection',c=>c.on('open',()=>{const ids=[...this.ps.keys()];c.send(ids.length>=MAX&&!ids.includes(c.peer)?{full:1}:{ids});setTimeout(()=>c.close(),1500)}));a.on('error',e=>{off();if(this.anc===a)return;a.destroy();
+  if(!this.anc&&this.tk&&!this.busy&&this.inn&&[...this.ps.keys()].sort()[0]===this.id&&now-(this.la||0)>5000){this.la=now;this.busy=1;const tk=this.tk,id='turbogala-v2-'+this.code;const a=this.mk(id);const off=()=>{this.busy=0};a.on('open',()=>{off();if(this.tk!==tk)return a.destroy();this.anc=a});a.on('connection',c=>c.on('open',()=>{const ids=[...this.ps.keys()];c.send(ids.length>=MAX&&!ids.includes(c.peer)?{full:1}:{ids});setTimeout(()=>c.close(),1500)}));a.on('error',e=>{off();if(this.anc===a)return;a.destroy();
     // kod trzyma ktoś inny: dopytaj go o listę, żeby połączyć rozdzielone pokoje
     if(e.type==='unavailable-id'&&this.tk===tk){const c=this.me.connect(id,{reliable:true,serialization:'json'});c?.on('data',d=>{c.close();if(this.tk===tk&&Array.isArray(d?.ids))d.ids.slice(0,MAX).forEach(x=>{if(typeof x==='string'&&x!==this.id&&!this.con.has(x))this.link(this.me.connect(x,{serialization:'json',reliable:false}))})})}})}}
  leave(){this.cast({bye:1});this.tk=null;this.inn=false;this.code='';const c=[...this.con.values()];this.con.clear();setTimeout(()=>c.forEach(x=>{try{x.close()}catch{}}),200);this.anc?.destroy();this.anc=null;const me=this.ps.get(this.id);this.ps.clear();if(me)this.ps.set(this.id,me)}
