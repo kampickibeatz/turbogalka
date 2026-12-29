@@ -98,8 +98,8 @@ input[type=text]{min-height:46px;border:0;border-radius:8px;padding:0 14px;backg
 </div>
 
 <script>
-window.addEventListener('error',e=>{const p=document.getElementById('play');if(p.disabled){p.textContent='Nie udało się załadować gry. Odśwież stronę.'}});
-setTimeout(()=>{const p=document.getElementById('play');if(p.disabled)p.textContent='Ładowanie trwa długo. Sprawdź internet i odśwież.'},25000);
+window.addEventListener('error',e=>{const p=document.getElementById('play');if(p.disabled&&!/WebGL/.test(p.textContent)){p.textContent='Nie udało się załadować gry. Odśwież stronę.'}});
+setTimeout(()=>{const p=document.getElementById('play');if(p.disabled&&/^Ładuję/.test(p.textContent))p.textContent='Ładowanie trwa długo. Sprawdź internet i odśwież.'},25000);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script type="module" src="./game.js"></script>

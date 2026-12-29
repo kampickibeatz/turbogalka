@@ -15,6 +15,7 @@ $('nick').value=cfg.nick;$('nick').oninput=e=>{cfg.nick=e.target.value.trim().sl
 const nick=()=>cfg.nick||'Gracz';
 
 // ---- render
+if(!document.createElement('canvas').getContext('webgl2')){$('play').textContent='Brak WebGL. Włącz akcelerację sprzętową w przeglądarce.';throw new Error('webgl')}
 const renderer=new T.WebGLRenderer({canvas:$('c'),powerPreference:'high-performance'});renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
 const W=build(renderer),P=post(renderer,W.scene),cams=[0,1].map(()=>new T.PerspectiveCamera(70,1,.2,900));
 let lvl=0;const PR=[1.5,1.2,1,.8,.62];
