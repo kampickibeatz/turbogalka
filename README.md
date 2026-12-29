@@ -1,6 +1,6 @@
 # Turbogała
 
-Gra 3D w przeglądarce: auta z turbo grają w piłkę wielką gałą oczną na stadionie nad chmurami. Boty, dzielony ekran i multiplayer online do 6 osób, bez instalacji i bez własnego serwera.
+Gra 3D w przeglądarce: auta z turbo grają w piłkę wielką gałą oczną w piaskowym koloseum. Boty, dzielony ekran i multiplayer online do 6 osób, bez instalacji i bez własnego serwera.
 
 ## Jak wrzucić na GitHub Pages
 
