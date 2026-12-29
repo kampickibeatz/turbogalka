@@ -1,13 +1,13 @@
 // Fizyka: arena jako pole odległości (SDF), auta, piłka, boty.
 import {Vector3 as V,Quaternion as Q} from 'three';
-export const HX=92,HZ=138,H=48,RC=46,R=12,BR=2.3,GW=16,GD=10,RIDE=.75;
-const G=20,GB=17,EXT=new V(.98,.5,1.8),Y=new V(0,1,0);
+export const HX=92,HZ=138,H=50,RC=46,R=14,BR=2.3,GW=16,GD=13,RIDE=.75;
+const G=20,GB=21,EXT=new V(.98,.5,1.8),Y=new V(0,1,0);
 export const clamp=(x,a,b)=>x<a?a:x>b?b:x;
 function out2(x,z){const a=Math.abs(x)-(HX-RC),b=Math.abs(z)-(HZ-RC);return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-RC}
 // tryb 1v1v1: trzecia bramka w długiej ścianie, środek gry w punkcie równo odległym od wszystkich trzech
 export const TRI={on:0},TX=(HX*HX-HZ*HZ)/(2*HX),GOALS=[[0,-HZ],[0,HZ],[HX,0]];
 // wnęka bramki: pudełko o wysokości R wchodzące w rampę i GD metrów za linię
-const GR=1.1,GZ0=HZ-R-4,GZ=(GZ0+HZ+GD)/2,GH2=(HZ+GD-GZ0)/2;
+export const GR=4;const GZ0=HZ-R-4,GZ=(GZ0+HZ+GD)/2,GH2=(HZ+GD-GZ0)/2;
 export function sdf(x,y,z){const a=out2(x,z)+R,b=Math.abs(y-H/2)-H/2+R,d=R-Math.hypot(Math.max(a,0),Math.max(b,0))-Math.min(Math.max(a,b),0);
  if(TRI.on&&x>HX-R-4&&Math.abs(z)<=GW+3&&y<=R+3){const p=Math.abs(z)-GW+GR,q=Math.abs(y-R/2)-R/2+GR,r=Math.abs(x-(HX-R-4+HX+GD)/2)-GH2+GR;return Math.max(d,GR-Math.hypot(Math.max(p,0),Math.max(q,0),Math.max(r,0))-Math.min(Math.max(p,q,r),0))}
  if(Math.abs(z)<GZ0||Math.abs(x)>GW+3||y>R+3)return d;
@@ -68,20 +68,22 @@ export function stepCar(c,i,dt){
  return ev}
 
 export function stepBall(b,dt){
- b.v.y-=GB*dt;b.v.multiplyScalar(1-.035*dt);
-  const sp=b.v.length();if(sp>84)b.v.multiplyScalar(84/sp);b.p.addScaledVector(b.v,dt);let hit=0;
- const h=sdf(b.p.x,b.p.y,b.p.z);if(h<BR){normal(b.p,n);b.p.addScaledVector(n,BR-h);const vn=b.v.dot(n);if(vn<0){hit=-vn;b.v.addScaledVector(n,-vn*(vn<-1.6?1.6:1))}
-  t.crossVectors(n,b.v).divideScalar(BR);b.w.lerp(t,.12);b.v.multiplyScalar(1-.16*dt)}
+ b.v.y-=GB*dt;b.v.multiplyScalar(1-.05*dt);
+  const sp=b.v.length();if(sp>78)b.v.multiplyScalar(78/sp);b.p.addScaledVector(b.v,dt);let hit=0;
+ const h=sdf(b.p.x,b.p.y,b.p.z);if(h<BR){normal(b.p,n);b.p.addScaledVector(n,BR-h);const vn=b.v.dot(n);if(vn<0){hit=-vn;b.v.addScaledVector(n,-vn*(vn<-1.8?1.55:1))}
+  t.crossVectors(n,b.v).divideScalar(BR);b.w.lerp(t,.12);b.v.multiplyScalar(1-.22*dt)}
  const wl=b.w.length();if(wl>1e-4)rot(b.q,t.copy(b.w).divideScalar(wl),wl*dt);return hit}
 export const inGoal=b=>TRI.on&&b.p.x>HX+BR*.85&&Math.abs(b.p.z)<GW+2?2:Math.abs(b.p.z)>HZ+BR*.85?(b.p.z>0?1:0):-1;
 
-export function carBall(c,b){ // zwraca siłę uderzenia, 0 = brak kontaktu
+export function carBall(c,b,dt=1/120){ // zwraca siłę uderzenia, 0 = brak kontaktu
  t.subVectors(b.p,c.p);if(t.lengthSq()>26)return 0;iq.copy(c.q).invert();t.applyQuaternion(iq);
  u.set(clamp(t.x,-EXT.x,EXT.x),clamp(t.y,-EXT.y,EXT.y),clamp(t.z,-EXT.z,EXT.z));t.sub(u);const d=t.length();if(d>=BR)return 0;
  if(d<1e-3)t.set(0,1,0);else t.divideScalar(d);t.applyQuaternion(c.q);b.p.addScaledVector(t,BR-d);
  u.applyQuaternion(c.q);r.crossVectors(c.w,u).add(c.v).sub(b.v);const vn=r.dot(t);if(vn<=0)return .01;
- b.v.addScaledVector(t,vn*1.16);c.v.addScaledVector(t,-vn*.16);
- if(vn>4){u.subVectors(b.p,c.p);u.y*=.5;u.normalize();b.v.addScaledVector(u,Math.min(vn*.2,9));b.v.y+=vn*.07}
+ // gała na dachu: nie odbija się, tylko leży i jedzie razem z autem; toczy się, gdy auto szarpnie
+ if(t.y>.6&&vn<7&&c.v.y<6){b.v.addScaledVector(t,vn);r.addScaledVector(t,-vn);b.v.addScaledVector(r,Math.min(1,3.4*dt));t.subVectors(c.p,b.p).setY(0);const d=t.length();if(d>.15)b.v.addScaledVector(t,Math.min(1.6,d)*5.2/d*dt);b.w.lerp(t.set(-r.z,0,r.x).multiplyScalar(-1/BR),.1);return .01}
+ b.v.addScaledVector(t,vn*1.08);c.v.addScaledVector(t,-vn*.22);
+ if(vn>4){u.subVectors(b.p,c.p);u.y*=.5;u.normalize();b.v.addScaledVector(u,Math.min(vn*.16,7));b.v.y+=vn*.055}
  b.w.crossVectors(t,c.v).multiplyScalar(.3);return Math.max(vn,.01)}
 export function carCar(a,b,la,lb){t.subVectors(b.p,a.p);const d=t.length();if(d>2.7||d<.01)return 0;t.divideScalar(d);const o=(2.7-d)/2;
  if(la)a.p.addScaledVector(t,-o);if(lb)b.p.addScaledVector(t,o);r.subVectors(a.v,b.v);const vn=r.dot(t);if(vn<=0)return 0;const k=vn*(vn>22?.95:.65);

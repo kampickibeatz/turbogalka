@@ -51,7 +51,7 @@ export class Fauna{
  reset(on){this.k=null;this.cool=on?rnd(10,20):1e9;this.kd=0;this.fe.clear();this.tr=null}
  seat(x,z){let b=null,d=1e9;for(const s of this.W.crowd.front){const q=(s.x-x)**2+(s.z-z)**2;if(q<d){d=q;b=s}}return b}
  throw(){const F=this.W.crowd.front.filter(s=>Math.abs(s.z)<S.HZ-34);if(!F.length)return;const s=F[Math.random()*F.length|0];this.k={id:++this.id,st:0,p:new V(),v:new V(),yaw:s.ry,t:0,s,who:-1,off:new V(),w:0};this.hand(this.k);this.cool=GAP+rnd(0,25);this.say(this.k)}
- say(k){this.a.sound('lot',k.p);this.a.toast('Kurczak na arenie!')}
+ say(k){this.a.sound('lot',k.p)}
  arm(t){return t<.45?sm(0,.45,t)*2.45:t<HOLD-.2?2.45+sm(HOLD-.5,HOLD-.2,t)*.6:3.05-sm(HOLD-.2,HOLD+.06,t)*2.1-sm(HOLD+.25,HOLD+.8,t)*.95}
  lean(t){return -.16*sm(HOLD-.5,HOLD-.2,t)+.42*sm(HOLD-.2,HOLD+.05,t)-.26*sm(HOLD+.25,HOLD+.8,t)}
  // dłoń kibica w świecie, te same obroty co w shaderze trybun
