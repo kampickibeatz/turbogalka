@@ -1,24 +1,28 @@
 // Fizyka: arena jako pole odległości (SDF), auta, piłka, boty.
 import {Vector3 as V,Quaternion as Q} from 'three';
-export const HX=80,HZ=120,H=46,RC=40,R=12,BR=2.3,GW=16,GD=10,RIDE=.75;
+export const HX=92,HZ=138,H=48,RC=46,R=12,BR=2.3,GW=16,GD=10,RIDE=.75;
 const G=20,GB=17,EXT=new V(.98,.5,1.8),Y=new V(0,1,0);
 export const clamp=(x,a,b)=>x<a?a:x>b?b:x;
 function out2(x,z){const a=Math.abs(x)-(HX-RC),b=Math.abs(z)-(HZ-RC);return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-RC}
+// tryb 1v1v1: trzecia bramka w długiej ścianie, środek gry w punkcie równo odległym od wszystkich trzech
+export const TRI={on:0},TX=(HX*HX-HZ*HZ)/(2*HX),GOALS=[[0,-HZ],[0,HZ],[HX,0]];
 // wnęka bramki: pudełko o wysokości R wchodzące w rampę i GD metrów za linię
 const GR=1.1,GZ0=HZ-R-4,GZ=(GZ0+HZ+GD)/2,GH2=(HZ+GD-GZ0)/2;
 export function sdf(x,y,z){const a=out2(x,z)+R,b=Math.abs(y-H/2)-H/2+R,d=R-Math.hypot(Math.max(a,0),Math.max(b,0))-Math.min(Math.max(a,b),0);
+ if(TRI.on&&x>HX-R-4&&Math.abs(z)<=GW+3&&y<=R+3){const p=Math.abs(z)-GW+GR,q=Math.abs(y-R/2)-R/2+GR,r=Math.abs(x-(HX-R-4+HX+GD)/2)-GH2+GR;return Math.max(d,GR-Math.hypot(Math.max(p,0),Math.max(q,0),Math.max(r,0))-Math.min(Math.max(p,q,r),0))}
  if(Math.abs(z)<GZ0||Math.abs(x)>GW+3||y>R+3)return d;
  const p=Math.abs(x)-GW+GR,q=Math.abs(y-R/2)-R/2+GR,r=Math.abs(Math.abs(z)-GZ)-GH2+GR,g=GR-Math.hypot(Math.max(p,0),Math.max(q,0),Math.max(r,0))-Math.min(Math.max(p,q,r),0);return Math.max(d,g)}
 export function normal(p,o){const e=.04;return o.set(sdf(p.x+e,p.y,p.z)-sdf(p.x-e,p.y,p.z),sdf(p.x,p.y+e,p.z)-sdf(p.x,p.y-e,p.z),sdf(p.x,p.y,p.z+e)-sdf(p.x,p.y,p.z-e)).normalize()}
 
 export const PADS=[];
-for(const s of[-1,1]){for(const x of[-58,58])PADS.push({x,z:s*80,big:1,cd:0});PADS.push({x:s*61,z:0,big:1,cd:0},{x:0,z:s*58,big:1,cd:0});
- for(const x of[-24,24])PADS.push({x,z:s*28,cd:0},{x,z:s*84,cd:0},{x,z:s*56,cd:0});for(const x of[-46,46])PADS.push({x,z:s*42,cd:0});PADS.push({x:0,z:s*30,cd:0})}
+for(const s of[-1,1]){for(const x of[-66,66])PADS.push({x,z:s*92,big:1,cd:0});PADS.push({x:s*68,z:0,big:1,cd:0});for(const x of[-30,30])PADS.push({x,z:s*40,cd:0})}
 
 export const newCar=team=>({team,p:new V(),v:new V(),q:new Q(),w:new V(),off:new V(),qv:new Q(),turbo:40,ground:true,airT:0,jumpT:0,flipT:0,flipAx:new V(),dbl:true,yaw:0,burn:false,steer:0,pj:false,spin:0,stuck:0,rev:0,err:new V(),errT:0,seen:0,drift:false});
 export const newBall=()=>({p:new V(0,BR,0),v:new V(),w:new V(),q:new Q(),off:new V(),last:-1});
-export function spawn(c,i){const n=i>>1,s=c.team?1:-1,x=[0,-26,26][n]*s;
- c.p.set(x,RIDE,s*(n?56:64));c.q.setFromAxisAngle(Y,Math.atan2(-x,-c.p.z));c.qv.copy(c.q);c.v.set(0,0,0);c.w.set(0,0,0);c.off.set(0,0,0);c.turbo=40;c.flipT=c.jumpT=c.airT=c.yaw=0;c.dbl=true;c.ground=true;c.burn=false;c.stuck=c.rev=0}
+export function spawn(c,i){if(TRI.on){const g=GOALS[i%3],dx=g[0]-TX,dz=g[1],l=Math.hypot(dx,dz);c.p.set(TX+dx/l*66,RIDE,dz/l*66);c.q.setFromAxisAngle(Y,Math.atan2(-dx,-dz));return zero(c)}
+ const n=i>>1,s=c.team?1:-1,x=[0,-30,30][n]*s;
+ c.p.set(x,RIDE,s*(n?64:74));c.q.setFromAxisAngle(Y,Math.atan2(-x,-c.p.z));zero(c)}
+function zero(c){c.qv.copy(c.q);c.v.set(0,0,0);c.w.set(0,0,0);c.off.set(0,0,0);c.turbo=40;c.flipT=c.jumpT=c.airT=c.yaw=0;c.dbl=true;c.ground=true;c.burn=false;c.stuck=c.rev=0}
 
 const n=new V(),up=new V(),f=new V(),r=new V(),t=new V(),u=new V(),dq=new Q(),iq=new Q();
 function rot(q,ax,a){dq.setFromAxisAngle(ax,a);q.premultiply(dq).normalize()}
@@ -26,7 +30,7 @@ function align(c,k){t.crossVectors(up,n);const s=t.length(),a=Math.atan2(s,up.do
 export function stepCar(c,i,dt){
  let h=sdf(c.p.x,c.p.y,c.p.z);normal(c.p,n);up.set(0,1,0).applyQuaternion(c.q);f.set(0,0,1).applyQuaternion(c.q);
  c.jumpT-=dt;const jp=i.jump&&!c.pj;c.pj=i.jump;c.steer+=(i.steer-c.steer)*Math.min(1,dt*26);
- const g=c.ground=h<1.25&&up.dot(n)>.42&&c.jumpT<=0;c.burn=!!i.turbo&&c.turbo>0;if(c.burn)c.turbo=Math.max(0,c.turbo-26*dt);else c.turbo=Math.min(100,c.turbo+1.6*dt);
+ const g=c.ground=h<1.25&&up.dot(n)>.42&&c.jumpT<=0;c.burn=!!i.turbo&&c.turbo>0;if(c.burn)c.turbo=Math.max(0,c.turbo-26*dt);else c.turbo=Math.min(100,c.turbo+3.4*dt);
  c.v.y-=G*dt;c.drift=false;let ev=null;
  if(g){
   c.airT=0;c.dbl=true;c.pg=Math.sign(i.pitch||0);c.hold=0;c.flipT=0;align(c,Math.min(1,15*dt));f.set(0,0,1).applyQuaternion(c.q);f.addScaledVector(n,-f.dot(n)).normalize();r.crossVectors(f,n);
@@ -43,21 +47,24 @@ export function stepCar(c,i,dt){
   // przytrzymany skok = wyższy skok
   if(c.hold>0){if(i.jump){c.v.addScaledVector(up,13*dt);c.hold-=dt}else c.hold=0}
   // gaz wciśnięty jeszcze na ziemi nie wbija nosa w murawę; pochylenie działa po puszczeniu i ponownym wciśnięciu
-  let pit=i.pitch;if(c.pg){if(Math.sign(pit||0)!==c.pg)c.pg=0;else pit=0}
+  let pit=i.pitch;if(c.pg){if(Math.sign(pit||0)!==c.pg||c.airT>.16)c.pg=0;else pit=0}
   if(c.burn)c.v.addScaledVector(f,27*dt);
   if(jp&&c.dbl&&c.airT<1.7&&c.flipT<=0){c.dbl=false;ev='jump';const m=Math.hypot(i.pitch,i.steer);
    if(m>.3){t.set(f.x,0,f.z);if(t.lengthSq()<.01)t.set(up.x,0,up.z);t.normalize();u.set(-t.z,0,t.x);t.multiplyScalar(i.pitch/m).addScaledVector(u,i.steer/m);c.v.addScaledVector(t,15);if(c.v.y<0)c.v.y*=.3;c.flipAx.crossVectors(Y,t).normalize();c.flipT=.6;ev='flip'}
    else c.v.addScaledVector(up,10)}
   if(c.flipT>0){c.flipT-=dt;c.w.copy(c.flipAx).multiplyScalar(c.flipT>0?10.4:0);c.v.y-=c.v.y*Math.min(1,3*dt)}
-  else{const free=!pit&&!i.steer&&!i.roll;t.set(pit*4.8,i.ar?0:-i.steer*3.8,clamp(i.roll+(i.ar?i.steer:0),-1,1)*6).applyQuaternion(c.q);c.w.lerp(t,Math.min(1,(free?5:10)*dt));
-   if(free&&h<12&&c.v.dot(n)<1&&c.airT>.25){t.crossVectors(up,n);c.w.addScaledVector(t,58*dt)}}
+  else{const yw=i.ar?0:-i.steer,rl=clamp(i.roll+(i.ar?i.steer:0),-1,1),free=!pit&&!i.steer&&!i.roll;iq.copy(c.q).invert();u.copy(c.w).applyQuaternion(iq);
+   // oś nieużywana wygasa, używana rozpędza się do 5,8 rad/s; beczka i obrót w miejscu nie mają ograniczenia kąta
+   u.x+=(pit*21-u.x*(pit?2.6:5.2))*dt;u.y+=(yw*19-u.y*(yw?2.6:5.2))*dt;u.z+=(rl*38-u.z*(rl?5.6:7))*dt;const m=u.length();if(m>5.8)u.multiplyScalar(5.8/m);c.w.copy(u).applyQuaternion(c.q);
+   // boty prostują się same, gracz dopiero tuż przed lądowaniem, gdy nic nie wciska
+   if(free&&c.v.dot(n)<1&&c.airT>.25&&(i.lvl?h<12:h<2.8&&up.dot(n)>-.3)){t.crossVectors(up,n);c.w.addScaledVector(t,(i.lvl?58:34)*dt)}}
   const wl=c.w.length();if(wl>1e-4)rot(c.q,t.copy(c.w).divideScalar(wl),wl*dt);
  }
  const sp=c.v.length();if(sp>66)c.v.multiplyScalar(66/sp);
  c.p.addScaledVector(c.v,dt);h=sdf(c.p.x,c.p.y,c.p.z);
  if(h<.68){normal(c.p,n);c.p.addScaledVector(n,.68-h);const vn=c.v.dot(n);if(vn<0){c.v.addScaledVector(n,-vn*1.12);if(vn<-9)ev=ev||'land'}
   if(c.jumpT<=0&&!g){c.flipT=0;up.set(0,1,0).applyQuaternion(c.q);align(c,Math.min(1,15*dt));c.v.multiplyScalar(1-.25*dt)}}
- for(const p of PADS)if(p.cd<=0&&c.p.y<2.6&&c.turbo<99&&Math.hypot(c.p.x-p.x,c.p.z-p.z)<(p.big?3:2.1)){p.cd=p.big?9:4;c.turbo=Math.min(100,c.turbo+(p.big?100:22));ev='pad'}
+ for(const p of PADS)if(p.cd<=0&&c.p.y<2.6&&c.turbo<99&&Math.hypot(c.p.x-p.x,c.p.z-p.z)<(p.big?3:2.1)){p.cd=p.big?9:4;c.turbo=Math.min(100,c.turbo+(p.big?100:35));ev='pad'}
  return ev}
 
 export function stepBall(b,dt){
@@ -66,7 +73,7 @@ export function stepBall(b,dt){
  const h=sdf(b.p.x,b.p.y,b.p.z);if(h<BR){normal(b.p,n);b.p.addScaledVector(n,BR-h);const vn=b.v.dot(n);if(vn<0){hit=-vn;b.v.addScaledVector(n,-vn*(vn<-1.6?1.6:1))}
   t.crossVectors(n,b.v).divideScalar(BR);b.w.lerp(t,.12);b.v.multiplyScalar(1-.16*dt)}
  const wl=b.w.length();if(wl>1e-4)rot(b.q,t.copy(b.w).divideScalar(wl),wl*dt);return hit}
-export const inGoal=b=>Math.abs(b.p.z)>HZ+BR*.85?(b.p.z>0?1:0):-1;
+export const inGoal=b=>TRI.on&&b.p.x>HX+BR*.85&&Math.abs(b.p.z)<GW+2?2:Math.abs(b.p.z)>HZ+BR*.85?(b.p.z>0?1:0):-1;
 
 export function carBall(c,b){ // zwraca siłę uderzenia, 0 = brak kontaktu
  t.subVectors(b.p,c.p);if(t.lengthSq()>26)return 0;iq.copy(c.q).invert();t.applyQuaternion(iq);
@@ -83,11 +90,12 @@ export function carCar(a,b,la,lb){t.subVectors(b.p,a.p);const d=t.length();if(d>
 // ---- boty
 const tg=new V(),dir=new V(),L=new V(),bp=new V();
 export function bot(c,idx,cars,ball,path,diff,dt,now){
- const o={thr:1,steer:0,pitch:0,roll:0,jump:false,turbo:false,drift:false},gz=c.team?HZ:-HZ,sp=c.v.length();
+ const o={thr:1,steer:0,pitch:0,roll:0,jump:false,turbo:false,drift:false,lvl:true},gz=c.team?HZ:-HZ,sp=c.v.length();
  const d0=c.p.distanceTo(ball.p),tt=clamp(d0/(24+sp*.6),0,2);bp.copy(path[Math.min(path.length-1,Math.round(tt*10))]||ball.p);
  c.errT-=dt;if(c.errT<0){c.errT=.5+Math.random()*.5;const e=[4.2,1.7,.5][diff];c.err.set((Math.random()-.5)*e,0,(Math.random()-.5)*e)}
  const cost=k=>k.p.distanceTo(ball.p)+((k.p.z-ball.p.z)*Math.sign(gz)<0?14:0);let att=true;const my=cost(c);cars.forEach((k,j)=>{if(k!==c&&k.team===c.team&&k.on&&(cost(k)<my-.01))att=false});
- if(att){dir.set(-bp.x,0,-gz-bp.z).normalize();const wrong=(c.p.z-bp.z)*Math.sign(gz)<0;
+ if(TRI.on){let bg=null,m=1e9;for(let k=0;k<3;k++)if(k!==c.team){const g=GOALS[k],e=Math.hypot(g[0]-ball.p.x,g[1]-ball.p.z);if(e<m){m=e;bg=g}}att=true;dir.set(bg[0]-bp.x,0,bg[1]-bp.z).normalize();const ah=(c.p.x-bp.x)*dir.x+(c.p.z-bp.z)*dir.z>0;if(ah){const s=Math.sign((c.p.x-bp.x)*dir.z-(c.p.z-bp.z)*dir.x)||1;tg.set(bp.x+dir.z*s*6.5-dir.x*8,0,bp.z-dir.x*s*6.5-dir.z*8)}else tg.copy(bp).addScaledVector(dir,-(d0>14?4:1)).add(c.err)}
+ else if(att){dir.set(-bp.x,0,-gz-bp.z).normalize();const wrong=(c.p.z-bp.z)*Math.sign(gz)<0;
   if(wrong){const s=Math.sign(c.p.x-bp.x)||1;tg.set(bp.x+s*6.5,0,bp.z+Math.sign(gz)*8)}else tg.copy(bp).addScaledVector(dir,-(d0>14?4:1)).add(c.err)}
  else{tg.set(ball.p.x*.45,0,(ball.p.z+gz*1.5)/2.5+0);if(c.turbo<35){let m=1e9,q=null;for(const p of PADS){const e=Math.hypot(p.x-c.p.x,p.z-c.p.z);if(p.cd<=0&&e<m&&e<46){m=e;q=p}}if(q)tg.set(q.x,0,q.z)}}
  tg.x=clamp(tg.x,-HX+4,HX-4);tg.z=clamp(tg.z,-HZ+4,HZ-4);

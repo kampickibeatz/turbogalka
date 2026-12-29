@@ -69,7 +69,7 @@ input[type=text]{width:100%;min-height:50px;border:0;border-radius:10px;padding:
 #hud{position:fixed;inset:0;pointer-events:none}
 #sb{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;border-radius:10px;overflow:hidden;font-size:30px;background:var(--pan)}
 #sb>*{padding:10px 16px;min-width:64px;text-align:center}
-#s0{background:var(--lime);color:#10240a}#s1{background:var(--rasp);color:#2b0010}#clk{font-size:22px;display:grid;place-items:center;min-width:104px!important}
+#s2{background:#3fbcff;color:#04222f}#s2[hidden]{display:none}#s0{background:var(--lime);color:#10240a}#s1{background:var(--rasp);color:#2b0010}#clk{font-size:22px;display:grid;place-items:center;min-width:104px!important}
 #big{position:absolute;top:27%;left:0;right:0;text-align:center;font-size:clamp(36px,8vw,88px);text-shadow:0 4px 30px rgba(0,20,30,.65)}
 #sub{position:absolute;top:calc(27% + clamp(46px,9.5vw,104px));left:0;right:0;text-align:center;font-size:22px;font-weight:700;text-shadow:0 2px 12px #021}
 .vh{position:absolute;overflow:hidden}
@@ -91,7 +91,7 @@ input[type=text]{width:100%;min-height:50px;border:0;border-radius:10px;padding:
 </style>
 <div id="hud" hidden>
  <div id="views"></div>
- <div id="sb" class="num"><span id="s0">0</span><span id="clk">3:00</span><span id="s1">0</span></div>
+ <div id="sb" class="num"><span id="s0">0</span><span id="clk">3:00</span><span id="s1">0</span><span id="s2" hidden>0</span></div>
  <div id="rep" hidden><i></i><i></i><b class="num">Powtórka</b><span id="rs"></span></div>
  <div id="big" class="num"></div><div id="sub"></div>
  <div id="tl"><button id="quit">Menu</button><button id="mute">Wycisz</button><button id="copy" hidden>Kopiuj zaproszenie</button></div>
