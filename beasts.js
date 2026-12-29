@@ -2,11 +2,11 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const SH=[.46,1.42]; // bark ręki z bronią: x, y
-export function beast(kind,q){const L=[],seg=[5,8,16][q],sg2=[3,6,12][q];
+export function beast(kind,q){const L=[],seg=[5,8,16,12][q],sg2=[3,6,12,9][q];
  // c kolor, t = ile koloru drużyny, a = 1 gdy część rusza się z ręką
  const add=(g,c,t=0,a=0)=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count,k=new T.Color(c),C=new Float32Array(n*3),A=new Float32Array(n*2);for(let i=0;i<n;i++){k.toArray(C,i*3);A[i*2]=t;A[i*2+1]=a}g.deleteAttribute('uv');g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('aT',new T.BufferAttribute(A,2));L.push(g)};
  const S=(x,y,z,rx,ry,rz,c,t,a)=>add(new T.SphereGeometry(1,seg,sg2).scale(rx,ry,rz).translate(x,y,z),c,t,a);
- const C=(x0,y0,z0,x1,y1,z1,r0,r1,c,t,a)=>{const p=new T.Vector3(x0,y0,z0),b=new T.Vector3(x1,y1,z1),d=b.clone().sub(p),l=d.length();const g=new T.CylinderGeometry(r1,r0,l,[4,6,12][q],1,q===0&&r1>.02);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);add(g,c,t,a)};
+ const C=(x0,y0,z0,x1,y1,z1,r0,r1,c,t,a)=>{const p=new T.Vector3(x0,y0,z0),b=new T.Vector3(x1,y1,z1),d=b.clone().sub(p),l=d.length();const g=new T.CylinderGeometry(r1,r0,l,[4,6,12,9][q],1,q===0&&r1>.02);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);add(g,c,t,a)};
  const B=(x,y,z,w,h,d,c,t,a,rz=0)=>add(new T.BoxGeometry(w,h,d).rotateZ(rz).translate(x,y,z),c,t,a);
  const curve=(pts,r,c)=>{for(let i=0;i<pts.length-1;i++){const k=1-i/(pts.length-1)*.85,k2=1-(i+1)/(pts.length-1)*.85;C(...pts[i],...pts[i+1],r*k,r*k2,c)}};
  const steel='#aeb4b6',wood='#5b3c22',gold='#c8963c',lea='#5c3a22',bone='#e9dcc0';
@@ -17,6 +17,13 @@ export function beast(kind,q){const L=[],seg=[5,8,16][q],sg2=[3,6,12][q];
  C(0,.55,0,0,.98,0,D.w*.98,D.w*.8,lea,.85);S(0,1.24,0,D.w,D.h,D.d,K);if(q)C(0,.95,0,0,1.06,0,D.w*.93,D.w*.93,gold);
  add(new T.SphereGeometry(1,seg,sg2,0,Math.PI,.5,1.5).scale(D.w*1.04,D.h*.98,D.d*1.12).translate(0,1.27,.01),kind===2||kind===3?lea:'#8b6a3e',.35);
  S(-D.w,1.56,0,.2,.17,.2,kind===3?K:gold);S(D.w,1.56,0,.2,.17,.2,kind===3?K:gold);
+ // buty lub kopyta, szelki, klamra, karwasze, peleryna
+ for(const s of[-1,1]){C(s*.21,0,.02,s*.21,.2,0,.17,.14,kind===3||kind===4?lea:'#23160e');if(q)S(s*.21,.05,.12,.13,.07,.17,kind===3||kind===4?lea:'#23160e')}
+ if(q){B(0,.99,D.w*.92,.2,.16,.05,gold);for(let i=0;i<7;i++){const a=(i-3)*.42;B(Math.sin(a)*D.w*.97,.72,Math.cos(a)*D.w*.93,.13,.34,.03,i%2?lea:'#7a4a28',i%2?0:.6)}
+  const st=new T.TorusGeometry(D.w*.92,.035,4,14);st.scale(1,1.12,.95).rotateX(Math.PI/2).rotateZ(.72).translate(0,1.28,0);add(st,lea);
+  S(-D.w-.02,1.6,0,.23,.13,.23,'#7d5a34',.4);S(D.w+.02,1.6,0,.23,.13,.23,'#7d5a34',.4);for(const s of[-1,1])C(s*(D.w+.06),1.68,0,s*(D.w+.2),1.94,0,.06,.004,steel);
+  C(-D.w-.14,1.14,.16,-D.w-.05,1.03,.32,.12,.105,'#7d5a34');C(SH[0]+.24,1.3,.19,SH[0]+.24,1.48,.25,.115,.105,'#7d5a34',0,1)}
+ {const cp=new T.CylinderGeometry(D.w*.9,D.w*1.5,1.45,q?10:4,1,true,Math.PI*.62,Math.PI*.76).translate(0,.95,-.1),in_=cp.clone();in_.index.array.reverse();add(cp,'#8a2a2a',1);if(q)add(in_,'#4a1a1a',.8)}
  // lewa ręka
  C(-D.w-.02,1.5,0,-D.w-.16,1.08,.2,.1,.085,K);C(-D.w-.16,1.08,.2,-D.w+.02,.98,.42,.085,.07,K);
  // prawa ręka z bronią, uniesiona
