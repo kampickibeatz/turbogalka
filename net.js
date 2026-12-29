@@ -11,7 +11,7 @@ const str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]},pack=
 // minimalny klient MQTT 3.1.1, sam wznawia połączenie
 class Relay{
  constructor(url,id,on,st){this.url=url;this.id=id;this.on=on;this.st=st;this.up=false;this.sub='';this.w8=1500;this.dial();setInterval(()=>{if(this.up){if(performance.now()-this.rx>50000)this.ws.close();else this.raw(new Uint8Array([0xC0,0]))}},20000)}
- dial(){let w;try{w=this.ws=new WebSocket(this.url,'mqtt')}catch{return}w.binaryType='arraybuffer';this.rx=performance.now();const to=setTimeout(()=>{if(!this.up)w.close()},9000);
+ dial(){let w;try{w=this.ws=new WebSocket(this.url,'mqtt')}catch{return}w.binaryType='arraybuffer';this.rx=performance.now();let to;const chk=n=>{to=setTimeout(()=>{if(this.up)return;if(n&&document.hidden===false)chk(n-1);else w.close()},8000)};chk(2);
   w.onopen=()=>w.send(pack(0x10,[...str('MQTT'),4,2,0,60,...str(this.id+rid(3))]));w.onmessage=e=>this.msg(new Uint8Array(e.data));
   w.onclose=()=>{clearTimeout(to);const u=this.up;this.up=false;if(u)this.st();setTimeout(()=>this.dial(),this.w8=Math.min(20000,this.w8*1.6))}}
  msg(a){this.rx=performance.now();let i=0;while(i<a.length){const k=a[i]>>4;let j=i+1,l=0,m=1;do{l+=(a[j]&127)*m;m*=128}while(a[j++]&128);const b=a.subarray(j,j+l);i=j+l;
