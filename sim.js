@@ -49,7 +49,7 @@ export function stepCar(c,i,dt){
    if(m>.3){t.set(f.x,0,f.z);if(t.lengthSq()<.01)t.set(up.x,0,up.z);t.normalize();u.set(-t.z,0,t.x);t.multiplyScalar(i.pitch/m).addScaledVector(u,i.steer/m);c.v.addScaledVector(t,15);if(c.v.y<0)c.v.y*=.3;c.flipAx.crossVectors(Y,t).normalize();c.flipT=.6;ev='flip'}
    else c.v.addScaledVector(up,10)}
   if(c.flipT>0){c.flipT-=dt;c.w.copy(c.flipAx).multiplyScalar(c.flipT>0?10.4:0);c.v.y-=c.v.y*Math.min(1,3*dt)}
-  else{const free=!pit&&!i.steer&&!i.roll;t.set(pit*4.8,-i.steer*3.8,i.roll*6).applyQuaternion(c.q);c.w.lerp(t,Math.min(1,(free?5:10)*dt));
+  else{const free=!pit&&!i.steer&&!i.roll;t.set(pit*4.8,i.ar?0:-i.steer*3.8,clamp(i.roll+(i.ar?i.steer:0),-1,1)*6).applyQuaternion(c.q);c.w.lerp(t,Math.min(1,(free?5:10)*dt));
    if(free&&h<12&&c.v.dot(n)<1&&c.airT>.25){t.crossVectors(up,n);c.w.addScaledVector(t,58*dt)}}
   const wl=c.w.length();if(wl>1e-4)rot(c.q,t.copy(c.w).divideScalar(wl),wl*dt);
  }
