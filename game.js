@@ -95,9 +95,7 @@ function step(dt){const b=G.ball,m=G.m,frozen=m.ph==='count'&&m.pt>0;S.PADS.forE
    for(const p of S.PADS)if(p.cd<=0&&c.p.y<2.6&&Math.hypot(c.p.x-p.x,c.p.z-p.z)<(p.big?3:2.1))p.cd=p.big?9:4}});
  for(let i=0;i<G.cars.length;i++)for(let j=i+1;j<G.cars.length;j++){const k=S.carCar(G.cars[i],G.cars[j],ctl(i),ctl(j));if(k>4){tmp.addVectors(G.cars[i].p,G.cars[j].p).multiplyScalar(.5);W.fx.burst(tmp,18,k*.5,new T.Color('#ffd9a0'),.28,.4,3);snd.crash(k,near(tmp))}}
  if(m.ph==='goal'||(m.ph==='count'&&frozen))return;
- G.cars.forEach((c,i)=>{if(!ctl(i))return;const k=S.carBall(c,b);if(!k)return;b.last=i;
-  // boty celują: im wyższy poziom, tym mocniej kierują gałę do bramki
-  if(k>4&&isBot(i)){const v=b.v.length(),z=c.team?-S.HZ:S.HZ;tmp.set((Math.random()-.5)*12,3,z).sub(b.p).normalize().multiplyScalar(v);b.v.lerp(tmp,[.22,.4,.6][G.diff]).setLength(v)}if(!G.mine){G.mine=true;G.seq++}if(k>3){tmp.copy(b.p).lerp(c.p,.5);W.fx.burst(tmp,Math.min(60,k*1.6),6+k*.5,COL[c.team],.42,.5,2.6);snd.hit(k,.35+near(b.p));if(loc(i)>=0)G.shake=Math.max(G.shake,Math.min(.5,k*.014));if(k>26)G.ex=Math.max(G.ex||0,.01)}});
+ G.cars.forEach((c,i)=>{if(!ctl(i))return;const k=S.carBall(c,b);if(!k)return;b.last=i;if(!G.mine){G.mine=true;G.seq++}if(k>3){tmp.copy(b.p).lerp(c.p,.5);W.fx.burst(tmp,Math.min(60,k*1.6),6+k*.5,COL[c.team],.42,.5,2.6);snd.hit(k,.35+near(b.p));if(loc(i)>=0)G.shake=Math.max(G.shake,Math.min(.5,k*.014));if(k>26)G.ex=Math.max(G.ex||0,.01)}});
  const held=!host()&&S.inGoal(b)>=0;if(!held){const h=S.stepBall(b,dt);if(h>5)snd.hit(h*.6,near(b.p))}
  if(m.ph==='play'&&host()){const z=S.inGoal(b);if(z>=0)goalScored(z)}}
 const tmp=new V(),t2=new V(),inp=[];
