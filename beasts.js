@@ -59,9 +59,12 @@ export const PIV=SH;
 // Wyrzeźbione modele (models/*.json): pozycje int16, normalne, kolor z zapieczonym cieniem, barwa drużyny, waga ręki z bronią.
 const NAMES=['boar','mino','satyr','cyc','liz'],DATA=[];
 const dec=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
-export async function loadBeasts(){await Promise.all(NAMES.map(async(n,i)=>{try{const r=await fetch(new URL('./models/'+n+'.json',import.meta.url));if(r.ok)DATA[i]=await r.json()}catch{}}))}
+const PD={};export async function loadBeasts(){await Promise.all([...NAMES.map(async(n,i)=>{try{const r=await fetch(new URL('./models/'+n+'.json',import.meta.url));if(r.ok)DATA[i]=await r.json()}catch{}}),...['kura','kskrzydlo','knoga','orzel','kanister'].map(async n=>{try{const r=await fetch(new URL('./models/'+n+'.json',import.meta.url));if(r.ok)PD[n]=await r.json()}catch{}})])}
+// części ptaków: lo 0 blisko, 1 daleko; null, gdy plik się nie wczytał
+export const part=(n,lo)=>PD[n]?geom(PD[n][lo?'m':'h']):null;
 // q: 0 daleko, 1 średnio, 3 blisko, 2 posągi
-export function beast(kind,q){const d=DATA[kind]?.[['l','m','s','h'][q]];if(!d)return prim(kind,q);
+export function beast(kind,q){const d=DATA[kind]?.[['l','m','s','h'][q]];if(!d)return prim(kind,q);return geom(d)}
+function geom(d){
  const n=d.n,p=dec(d.p,Int16Array),b=dec(d.q,Uint8Array),nb=new Int8Array(b.buffer),P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),A=new Float32Array(n*2),k=new T.Color();
  for(let i=0;i<n;i++){for(let j=0;j<3;j++){P[i*3+j]=p[i*3+j]/8000;N[i*3+j]=nb[i*12+j]/127}k.setRGB(b[i*12+4]/255,b[i*12+5]/255,b[i*12+6]/255,T.SRGBColorSpace).toArray(C,i*3);A[i*2]=b[i*12+8]/255;A[i*2+1]=b[i*12+9]/255}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('aT',new T.BufferAttribute(A,2));g.setIndex(new T.BufferAttribute(dec(d.i,Uint16Array),1));return g}

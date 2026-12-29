@@ -18,7 +18,7 @@ button.on{background:var(--ink);color:#07222b}
 :focus-visible{outline:3px solid var(--rasp);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style></head><body><div id="padn" role="status" hidden></div>
 <canvas id="c"></canvas>
 
 <style>
@@ -38,7 +38,7 @@ input[type=text]{width:100%;min-height:50px;border:0;border-radius:10px;padding:
 .go{min-height:56px;font-size:19px}#menu p{margin:0;color:var(--dim);font-size:15px}
 #rooms{display:grid;gap:6px}#rooms button{display:flex;justify-content:space-between;align-items:center}#rooms:empty{display:none}
 #keys{display:grid;gap:8px}#keys b{color:var(--ink)}
-#binds{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;font-size:15px}#binds button{padding:0 4px;font-size:15px;min-height:44px;background:#0f3640}#binds button.on{background:var(--lime);color:#10240a}#defkeys{width:100%}
+#binds{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;font-size:15px}#binds button{padding:0 4px;font-size:15px;min-height:44px;background:#0f3640}#binds button.on{background:var(--lime);color:#10240a}#defkeys,#defpad{width:100%}#pbinds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px;align-items:center;font-size:15px}#pbinds button{font-size:15px;min-height:44px;background:#0f3640}#pbinds button.on{background:var(--lime);color:#10240a}.pad button:focus,.pad input:focus{outline:3px solid var(--rasp);outline-offset:2px}#padn{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:9;background:var(--ink);color:#07222b;font-weight:700;padding:10px 18px;border-radius:8px}#padn[hidden]{display:none}
 #gar{align-self:end;justify-self:center;display:flex;align-items:center;gap:14px;margin-bottom:clamp(18px,6vh,60px)}#gar button{width:54px;height:54px;padding:0;border-radius:50%;background:#07222b;font-size:28px;line-height:1}#gar button:hover{background:var(--lime);color:#10240a}
 #gar div{min-width:190px;text-align:center;text-shadow:0 2px 14px #021}#gar b{display:block;font:900 30px/1.1 Unbounded,sans-serif}#gar span{font-weight:600}
 #menu.over{background:rgba(4,20,27,.55)}#menu.over #gar{visibility:hidden}
@@ -54,10 +54,11 @@ input[type=text]{width:100%;min-height:50px;border:0;border-radius:10px;padding:
  <div class="f"><label for="code">Masz kod od znajomego?</label><div class="two"><input type="text" id="code" maxlength="12" autocomplete="off" placeholder="Wpisz kod"><button id="join">Dołącz</button></div></div><div id="rooms"></div><claude-share></claude-share></section>
 <section data-s="online"><h2 style="font-size:20px;margin-top:8px">Ustawienia nowego pokoju</h2></section>
 <section data-s="solo split online"><div class="f"><b>Skład</b><div class="seg" id="s-size"></div></div><div class="f"><b>Poziom botów</b><div class="seg" id="s-diff"></div></div><div class="f"><b>Długość meczu</b><div class="seg" id="s-len"></div></div></section>
-<section data-s="split"><p><b style="color:var(--lime)">Gracz 1:</b> WSAD, spacja skok, lewy Shift turbo, Q i E drift.</p><p><b style="color:var(--rasp)">Gracz 2:</b> strzałki, Enter skok, prawy Shift turbo, przecinek i kropka drift. Pad też działa.</p></section>
+<section data-s="split"><p><b style="color:var(--lime)">Gracz 1:</b> WSAD, spacja skok, lewy Shift turbo, Q i E drift.</p><p><b style="color:var(--rasp)">Gracz 2:</b> strzałki, Enter skok, prawy Shift turbo, przecinek i kropka drift.</p><p><b>Pady:</b> z jednym padem gra nim gracz 2, z dwoma każdy ma swój.</p></section>
 <section data-s="solo split"><button class="go" id="play">Graj</button></section>
-<section data-s="set"><div class="lst" style="margin:0 -14px"><button data-go="keys">Sterowanie</button></div><div class="f"><b>Grafika</b><div class="seg" id="s-q"></div></div><div class="f"><b>Falowanie upału</b><div class="seg" id="s-heat"></div></div><div class="f"><b>Licznik FPS</b><div class="seg" id="s-fps"></div></div><div class="f"><b>Odległość kamery</b><div class="seg" id="s-cam"></div></div><div class="f"><b>Wstrząsy kamery</b><div class="seg" id="s-shake"></div></div><div class="f"><b>Dźwięk kibiców</b><div class="seg" id="s-crowd"></div></div></section>
-<section data-s="keys"><div id="binds"></div><button id="defkeys">Przywróć domyślne klawisze</button><div id="keys"><p><b>W powietrzu:</b> gaz i hamulec pochylają auto, skręt obraca je na boki, a z driftem robi beczkę.</p><p><b>Skok:</b> przytrzymaj, żeby skoczyć wyżej. Drugi skok z kierunkiem robi salto.</p><p><b>Turbo:</b> ładują je kanistry na boisku.</p><p><b>Pad:</b> lewa gałka jazda, RT gaz, LT hamulec, A skok, B turbo, X drift, LB i RB obrót, Y kamera.</p></div></section>
+<section data-s="set"><div class="lst" style="margin:0 -14px"><button data-go="keys">Klawiatura i mysz</button><button data-go="pad">Pad</button></div><div class="f"><b>Grafika</b><div class="seg" id="s-q"></div></div><div class="f"><b>Falowanie upału</b><div class="seg" id="s-heat"></div></div><div class="f"><b>Licznik FPS</b><div class="seg" id="s-fps"></div></div><div class="f"><b>Odległość kamery</b><div class="seg" id="s-cam"></div></div><div class="f"><b>Wstrząsy kamery</b><div class="seg" id="s-shake"></div></div><div class="f"><b>Dźwięk kibiców</b><div class="seg" id="s-crowd"></div></div></section>
+<section data-s="pad"><p id="padst"></p><div class="f"><b>Wibracje</b><div class="seg" id="s-vib"></div></div><div class="f"><b>Martwa strefa gałek</b><div class="seg" id="s-dz"></div></div><div id="pbinds"></div><button id="defpad">Przywróć domyślne przyciski</button><p>Lewa gałka skręca i pochyla auto w locie, prawa obraca kamerę. Przycisk Menu (Options) włącza pauzę.</p></section>
+<section data-s="keys"><div id="binds"></div><button id="defkeys">Przywróć domyślne klawisze</button><div id="keys"><p><b>W powietrzu:</b> gaz i hamulec pochylają auto, skręt obraca je na boki, a z driftem robi beczkę.</p><p><b>Skok:</b> przytrzymaj, żeby skoczyć wyżej. Drugi skok z kierunkiem robi salto.</p><p><b>Turbo:</b> ładują je kanistry na boisku.</p></div></section>
 <section data-s="main online"><div class="f"><label for="nick">Twoja ksywka</label><input type="text" id="nick" maxlength="14" autocomplete="off" placeholder="Gracz"></div></section>
 <p id="load">Ładuję arenę…</p>
 </div>
