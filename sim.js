@@ -62,7 +62,7 @@ export function stepCar(c,i,dt){
  }
  const sp=c.v.length();if(sp>66)c.v.multiplyScalar(66/sp);
  c.p.addScaledVector(c.v,dt);h=sdf(c.p.x,c.p.y,c.p.z);
- if(h<.68){normal(c.p,n);c.p.addScaledVector(n,.68-h);const vn=c.v.dot(n);if(vn<0){c.v.addScaledVector(n,-vn*1.12);if(vn<-9)ev=ev||'land'}
+ if(h<.68){normal(c.p,n);c.p.addScaledVector(n,.68-h);const vn=c.v.dot(n);if(vn<0){if(vn<-6){up.set(0,1,0).applyQuaternion(c.q);const q=-vn*(up.dot(n)>.6?.32:1);if(q>(c.im||0)){c.im=q;(c.imn=c.imn||new V()).copy(n)}}c.v.addScaledVector(n,-vn*1.12);if(vn<-9)ev=ev||'land'}
   if(c.jumpT<=0&&!g){c.flipT=0;up.set(0,1,0).applyQuaternion(c.q);align(c,Math.min(1,15*dt));c.v.multiplyScalar(1-.25*dt)}}
  for(const p of PADS)if(p.cd<=0&&c.p.y<2.6&&c.turbo<99&&Math.hypot(c.p.x-p.x,c.p.z-p.z)<(p.big?3:2.1)){p.cd=p.big?9:4;c.turbo=Math.min(100,c.turbo+(p.big?100:35));ev='pad'}
  return ev}
@@ -70,8 +70,11 @@ export function stepCar(c,i,dt){
 export function stepBall(b,dt){
  b.v.y-=GB*dt;b.v.multiplyScalar(1-.05*dt);
   const sp=b.v.length();if(sp>78)b.v.multiplyScalar(78/sp);b.p.addScaledVector(b.v,dt);let hit=0;
- const h=sdf(b.p.x,b.p.y,b.p.z);if(h<BR){normal(b.p,n);b.p.addScaledVector(n,BR-h);const vn=b.v.dot(n);if(vn<0){hit=-vn;b.v.addScaledVector(n,-vn*(vn<-1.8?1.55:1))}
-  t.crossVectors(n,b.v).divideScalar(BR);b.w.lerp(t,.12);b.v.multiplyScalar(1-.22*dt)}
+ const h=sdf(b.p.x,b.p.y,b.p.z);if(h<BR){normal(b.p,n);b.p.addScaledVector(n,BR-h);const vn=b.v.dot(n);if(vn<0){hit=-vn;
+  // mocne uderzenie pochłania więcej energii; tarcie zamienia poślizg w obrót i odwrotnie, więc podkręcona gała skręca po koźle
+  const e=hit<1.8?0:clamp(.70-hit*.0052,.42,.68);u.copy(b.v).addScaledVector(n,hit);r.crossVectors(b.w,n).multiplyScalar(-BR).add(u);const sl=r.length();b.v.addScaledVector(n,hit*(1+e));
+  if(sl>1e-3){r.divideScalar(sl);const J=Math.min(.55*hit*(1+e),sl*.2857);b.v.addScaledVector(r,-J);t.crossVectors(n,r).multiplyScalar(J/(.4*BR));b.w.add(t)}}
+  b.v.multiplyScalar(1-.2*dt);b.w.multiplyScalar(1-.2*dt)}
  const wl=b.w.length();if(wl>1e-4)rot(b.q,t.copy(b.w).divideScalar(wl),wl*dt);return hit}
 export const inGoal=b=>TRI.on&&b.p.x>HX+BR*.85&&Math.abs(b.p.z)<GW+2?2:Math.abs(b.p.z)>HZ+BR*.85?(b.p.z>0?1:0):-1;
 

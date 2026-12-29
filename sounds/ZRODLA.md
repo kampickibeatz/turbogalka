@@ -13,3 +13,4 @@ Wszystkie nagrania są na licencji CC0 1.0 (domena publiczna, podpis nie jest wy
 | gol-trybuny | SoundKit (Soundza) oraz SFX Kit (Wyzowl) |
 | kura-lot, kura-ko, kura-bum (głos) | eksaa, „Polish hen cackling" (freesound.org/people/eksaa/sounds/232495), CC0, przez zbiór ESC-50 |
 | kura-bum (uderzenie i pióra) | Kenney, Impact Sounds i RPG Audio (kenney.nl) |
+| szklo, drewno, glina, kamien | Kenney, Impact Sounds (kenney.nl) |

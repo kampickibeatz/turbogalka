@@ -45,7 +45,7 @@ export const DMG={head:'uniform vec4 uHp[8],uHd[8];varying float vDm;',vb:'{vDm=
  // zarysowania wzdłuż uderzenia, pękający lakier, goła blacha
  pat:`float dSc=0.,dCr=0.,dBr=0.;if(vDm>.02){float a_=ns(vec2(vO.z*2.3+vO.y*1.4,(vO.y*1.25-vO.z*.22+vO.x*.9)*64.))*.7+ns(vec2(vO.z*5.,(vO.y-vO.z*.4+vO.x)*150.))*.3;dSc=smoothstep(.93-.62*vDm,1.02-.62*vDm,a_);float c_=abs(ns(vO.zy*8.+vO.x*6.)*.6+ns(vO.xz*15.+vO.y*9.)*.4-.5);dCr=(1.-smoothstep(.004,.012+.02*vDm,c_))*smoothstep(.22,.5,vDm);dBr=smoothstep(.62,.86,vDm*(.55+.8*ns(vO.zy*13.+vO.x*7.)));}`,
  nor:'if(vDm>.03){vec3 gn_=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));if(dot(gn_,normal)<0.)gn_=-gn_;normal=normalize(mix(normal,gn_,smoothstep(.03,.3,vDm)*.85));}'};
-export const dmgU=()=>({uHp:{value:Array.from({length:8},()=>new T.Vector4(0,0,0,.5))},uHd:{value:Array.from({length:8},()=>new T.Vector4())},uOff:{value:new T.Vector4()},uKeep:{value:0}});
+export const dmgU=()=>({uHp:{value:Array.from({length:8},()=>new T.Vector4(0,0,0,.5))},uHd:{value:Array.from({length:8},()=>new T.Vector4(0,0,0,0))},uOff:{value:new T.Vector4(0,0,0,0)},uKeep:{value:0}});
 // blachy, które mogą odpaść: 1 maska, 2 i 3 drzwi, 4 tylna klapa
 export const PANEL=`float panel(vec3 o,int k){float x=abs(o.x);if(k==0)return x<.585-.09*smoothstep(1.,1.8,o.z)&&o.z>.96&&o.z<1.76&&o.y>-.16?1.:0.;return x>.62&&o.z<.56+o.y*.25&&o.z>-.36+o.y*.35&&o.y>-.43&&o.y<.115?(o.x>0.?2.:3.):0.;}
 void cutP(vec3 o,int k){float p=panel(o,k);if(uKeep>.5){if(abs(p-uKeep)>.5)discard;}else if((p>.5&&p<1.5&&uOff.x>.5)||(p>1.5&&p<2.5&&uOff.y>.5)||(p>2.5&&uOff.z>.5))discard;}`;

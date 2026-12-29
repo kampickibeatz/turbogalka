@@ -29,6 +29,7 @@ Otwarcie pliku dwuklikiem nie zadziała (przeglądarka blokuje moduły). W folde
 | `gfx.js` | stadion, auta, efekty |
 | `auto.js`, `wrak.js` | supersamochód, ogień, zniszczenia |
 | `fauna.js` | kurczak i orły |
+| `ruina.js` | pęknięcia murów i szyby, rzeczy do rozbicia |
 | `tex.js`, `miasto.js` | tekstury kamienia, domy i drzewa |
 | `beasts.js`, `models/` | kibice i inne rzeźbione modele |
 | `net.js` | połączenie między graczami |
