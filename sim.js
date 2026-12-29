@@ -1,6 +1,6 @@
 // Fizyka: arena jako pole odległości (SDF), auta, piłka, boty.
 import {Vector3 as V,Quaternion as Q} from 'three';
-export const HX=60,HZ=90,H=35,RC=28,R=8,BR=2.3,GW=14,GD=9,RIDE=.75;
+export const HX=64,HZ=94,H=40,RC=32,R=12,BR=2.3,GW=16,GD=10,RIDE=.75;
 const G=20,GB=17,EXT=new V(.98,.5,1.8),Y=new V(0,1,0);
 export const clamp=(x,a,b)=>x<a?a:x>b?b:x;
 function out2(x,z){const a=Math.abs(x)-(HX-RC),b=Math.abs(z)-(HZ-RC);return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-RC}
